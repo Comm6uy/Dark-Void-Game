@@ -21,15 +21,18 @@ public class FlashlightFollow : MonoBehaviour
 
     void Update()
     {
-        if (!mainCamera) return;
-        if (Mouse.current == null) return; // мыши нет — выходим
+        if (Time.timeScale == 0f) return;
+        if (!mainCamera || Mouse.current == null) return;
 
         // 1. Позиция мыши (новый Input System)
         Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
         Vector3 mouseWorldPos = mainCamera.ScreenToWorldPoint(mouseScreenPos);
 
         // 2. Направление от фонаря к мыши
-        Vector2 direction = (mouseWorldPos - flashlightPivot.position).normalized;
+        Vector2 direction = (Vector2)(mouseWorldPos - flashlightPivot.position);
+
+        // Защита от резкого дёргания, когда курсор ровно на центре фонарика
+        if (direction.sqrMagnitude < 0.001f) return;
 
         // 3. Угол
         float targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;

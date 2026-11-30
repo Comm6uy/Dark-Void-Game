@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using YG;
@@ -8,13 +10,39 @@ public class GameManager : MonoBehaviour
 
     [Header("Экран смерти")]
     [SerializeField] private GameObject deathScreen;
+    [Header("Экран победы")]
+    [SerializeField] private GameObject victoryScreen;
+    [Tooltip("Номер текущего уровня для сохранения и достижений")]
+    [SerializeField] private int currentLevelId = 1;
+    [Tooltip("Имя сцены следующего уровня (оставьте пустым, чтобы грузить следующую по Build Index)")]
+    [SerializeField] private string nextSceneName = "";
 
-    [Header("Настройки раунда")]
-    [SerializeField] private float levelTime = 300f; // 5 минут на уровень
+    [Header("Таймер уровня")]
+    [Tooltip("Общий конфиг времени для всех уровней")]
+    [SerializeField] private LevelTimerConfig timerConfig;
+
+    [Tooltip("Включите, если именно этому уровню нужно нестандартное время")]
+    [SerializeField] private bool useCustomLevelTime = false;
+    [SerializeField] private float customLevelTime = 150f;
+
+    [Header("Экономика")]
     public float CurrentMoneyMultiplier { get; set; } = 1f;
 
-    private float currentTime;
+    public float CurrentTime { get; private set; }
+    public float WarningThreshold => timerConfig != null ? timerConfig.warningThreshold : 30f;
+    public bool IsTimerPaused { get; set; } = false;
+    public bool IsLastHopeActive { get; private set; } = false;
+    
+    public bool HasLevelKey { get; private set; } = false;
+    public event Action OnKeyCollected;
+
+    // События для UI, фонарика, спавнера монстров и звуков
+    public event Action<float, bool> OnTimerChanged; // (оставшееся время, режим тревоги)
+    public event Action<float> OnTimeAdded;          // (сколько секунд добавлено бустером)
+    public event Action OnTimeExpired;               // (вход в режим "Последней надежды")
+
     private bool isGameOver = false;
+    private bool isLevelCompleted = false;
 
     void Awake()
     {
@@ -25,50 +53,112 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         if (deathScreen != null) deathScreen.SetActive(false);
-        currentTime = levelTime;
+        if (victoryScreen != null) victoryScreen.SetActive(false);
+
+        CurrentTime = GetInitialLevelTime();
+        OnTimerChanged?.Invoke(CurrentTime, CurrentTime <= WarningThreshold);
+
         StartCoroutine(AutoSaveRoutine());
     }
 
     void Update()
     {
-        if (isGameOver) return;
+        if (isGameOver || isLevelCompleted || IsTimerPaused || IsLastHopeActive) return;
 
-        // Таймер раунда
-        if (currentTime > 0)
+        if (CurrentTime > 0f)
         {
-            currentTime -= Time.deltaTime;
-            if (currentTime <= 0)
+            CurrentTime -= Time.deltaTime;
+
+            if (CurrentTime <= 0f)
             {
-                currentTime = 0;
-                GameOver(); // Время вышло - игрок проиграл
+                CurrentTime = 0f;
+                IsLastHopeActive = true;
+                OnTimerChanged?.Invoke(0f, true);
+                OnTimeExpired?.Invoke();
+                Debug.Log("[GameManager] Время вышло — активирован режим 'Последней надежды'.");
+                return;
             }
+
+            OnTimerChanged?.Invoke(CurrentTime, CurrentTime <= WarningThreshold);
         }
     }
 
-    // Для бустера времени
-    public void AddLevelTime(float amount)
+    private float GetInitialLevelTime()
     {
-        currentTime += amount;
-        Debug.Log($"[GameManager] Добавлено время! Осталось: {currentTime} сек.");
+        if (useCustomLevelTime)
+            return customLevelTime;
+
+        return timerConfig != null ? timerConfig.defaultLevelTime : 150f;
     }
 
-    // Централизованный метод для получения монет (чтобы всегда работал бустер)
+    // Вызывается из TimeBooster (после 00:00 время уже не вернуть)
+    public void AddLevelTime(float amount)
+    {
+        if (isGameOver || isLevelCompleted || IsLastHopeActive || amount <= 0f) return;
+
+        CurrentTime += amount;
+        OnTimeAdded?.Invoke(amount);
+        OnTimerChanged?.Invoke(CurrentTime, CurrentTime <= WarningThreshold);
+        Debug.Log($"[GameManager] Добавлено +{amount} сек. Осталось: {CurrentTime:F1} сек.");
+    }
+
+    // Централизованное начисление монет с учётом бустера дохода
     public void AddCoins(int baseAmount)
     {
         int finalAmount = Mathf.RoundToInt(baseAmount * CurrentMoneyMultiplier);
         GameEvents.CoinsCollected(finalAmount);
         Debug.Log($"[GameManager] Получено монет: {finalAmount} (Множитель: x{CurrentMoneyMultiplier})");
     }
+    
+    public void CollectKey()
+    {
+        if (HasLevelKey) return;
+        HasLevelKey = true;
+        OnKeyCollected?.Invoke();
+        Debug.Log("[GameManager] Игрок подобрал ключ от выхода!");
+    }
+
+    public void CompleteLevel(int levelId = -1)
+    {
+        if (isGameOver || isLevelCompleted) return;
+        isLevelCompleted = true;
+
+        int completedId = levelId > 0 ? levelId : currentLevelId;
+        GameEvents.LevelCompleted(completedId);
+        YG2.SaveProgress();
+
+        Time.timeScale = 0f;
+        if (victoryScreen != null) victoryScreen.SetActive(true);
+    }
+
+    public void LoadNextLevel()
+    {
+        Time.timeScale = 1f;
+        YG2.SaveProgress();
+        if (YG2.isSDKEnabled) YG2.InterstitialAdvShow();
+
+        if (!string.IsNullOrWhiteSpace(nextSceneName))
+        {
+            SceneManager.LoadScene(nextSceneName);
+            return;
+        }
+
+        int nextIndex = SceneManager.GetActiveScene().buildIndex + 1;
+        if (nextIndex < SceneManager.sceneCountInBuildSettings)
+            SceneManager.LoadScene(nextIndex);
+        else
+            SceneManager.LoadScene("Menu");
+    }
 
     public void GameOver()
     {
         if (isGameOver) return;
         isGameOver = true;
-    
+
         YG2.SaveProgress();
-        GameEvents.PlayerDied(); 
+        GameEvents.PlayerDied();
         Time.timeScale = 0f;
-    
+
         if (deathScreen != null) deathScreen.SetActive(true);
     }
 
@@ -88,7 +178,7 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene("Menu");
     }
 
-    private System.Collections.IEnumerator AutoSaveRoutine()
+    private IEnumerator AutoSaveRoutine()
     {
         var waitForSeconds = new WaitForSeconds(60f);
         while (true)
