@@ -18,8 +18,8 @@ public class EnergyBooster : BaseBooster
 
     private System.Collections.IEnumerator EnergyRoutine(BaseFlashlight flashlight)
     {
-        flashlight.IsEnergyActive = true;
+        flashlight.IsUnlimitedEnergyActive = true;
         yield return new WaitForSeconds(duration);
-        flashlight.IsEnergyActive = false;
+        flashlight.IsUnlimitedEnergyActive = false;
     }
 }
