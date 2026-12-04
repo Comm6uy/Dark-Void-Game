@@ -1,10 +1,10 @@
 {
     "maxLevelReached": 0,
-    "enemiesRepelled": 19,
-    "enemiesKilled": 6,
-    "levelsCompleted": 0,
+    "enemiesRepelled": 34,
+    "enemiesKilled": 7,
+    "levelsCompleted": 1,
     "coinsCollected": 30,
-    "deathsCount": 5,
+    "deathsCount": 7,
     "crystalsCollected": 0,
     "lastDailyRewardDate": "2026-11-19",
     "claimedAchievementIds": [],
@@ -18,12 +18,14 @@
     ],
     "achievementProgress": [
         1,
-        5,
-        0,
-        0,
+        6,
+        1,
+        1,
         1
     ],
-    "lastQuestsDate": "2026-11-30",
+    "lastQuestsDate": "2026-12-04",
+    "ownedBoosterIds": [],
+    "ownedBoosterSessions": [],
     "intExample": 5,
     "strExample": "Hello!",
     "boolExample": [
@@ -32,5 +34,5 @@
         false,
         false
     ],
-    "idSave": 66
+    "idSave": 122
 }

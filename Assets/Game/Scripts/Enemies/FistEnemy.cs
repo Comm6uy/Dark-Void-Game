@@ -39,6 +39,7 @@ public class FistEnemy : BaseEnemy
     private SpriteRenderer spriteRenderer;
     private Color baseColor = Color.white;
     private Vector3 visualBasePosition;
+    private bool canShakeVisual;
     private HashSet<string> animatorParams;
 
     private int currentHealth;
@@ -47,7 +48,6 @@ public class FistEnemy : BaseEnemy
     private bool isCoveringEye;
 
     private float lightExposure;       // сколько подряд секунд враг под светом
-    private bool hitThisExposure;      // за это попадание в луч урон уже был
     private bool pendingEnrage;        // урон был — после ухода света включаем ярость
 
     private float invulnerableTimer;
@@ -66,7 +66,11 @@ public class FistEnemy : BaseEnemy
         if (visualRoot == null)
             visualRoot = spriteRenderer != null ? spriteRenderer.transform : transform;
 
-        visualBasePosition = visualRoot.localPosition;
+        // Трясти можно только дочерний объект с визуалом, но не корень врага.
+        canShakeVisual = visualRoot != null && visualRoot != transform;
+        if (canShakeVisual)
+            visualBasePosition = visualRoot.localPosition;
+        
         if (spriteRenderer != null) baseColor = spriteRenderer.color;
 
         if (animator == null) animator = GetComponentInChildren<Animator>();
@@ -110,7 +114,7 @@ public class FistEnemy : BaseEnemy
         }
 
         // Тряска — заготовка под будущую анимацию злости.
-        if (shakeTimer > 0f)
+        if (canShakeVisual && shakeTimer > 0f)
         {
             shakeTimer -= Time.deltaTime;
             Vector2 offset = Random.insideUnitCircle * shakeMagnitude;
@@ -129,30 +133,28 @@ public class FistEnemy : BaseEnemy
         {
             if (!wasInLight)
             {
-                // Новое попадание в луч: счётчик непрерывного света обнуляется,
-                // поэтому 'помахивание' фонариком урон не нанесёт.
+                // Новое попадание в луч: сбрасываем счётчик, чтобы быстрое махание не наносило урон.
                 wasInLight = true;
                 lightExposure = 0f;
-                hitThisExposure = false;
             }
 
             isCoveringEye = true;
             SetAgentStopped(true);
 
-            lightExposure += Time.deltaTime;
-            if (!hitThisExposure &&
-                invulnerableTimer <= 0f &&
-                lightExposure >= damageExposureTime)
+            if (invulnerableTimer <= 0f)
+                lightExposure += Time.deltaTime;
+            
+            if (invulnerableTimer <= 0f && lightExposure >= damageExposureTime)
             {
-                hitThisExposure = true;
                 TakeDamage(1);
+                lightExposure = 0f;
+                if (isDead) return;
 
                 invulnerableTimer = invulnerabilityDuration;
                 shakeTimer = shakeDuration;
                 GameEvents.EnemyRepelled();
                 SetAnimTrigger("OnHit");
 
-                // Фаза меняется только потому, что урон реально прошёл.
                 if (!IsEnraged) pendingEnrage = true;
             }
         }
@@ -160,7 +162,6 @@ public class FistEnemy : BaseEnemy
         {
             wasInLight = false;
             lightExposure = 0f;
-            hitThisExposure = false;
             isCoveringEye = false;
 
             if (pendingEnrage)
