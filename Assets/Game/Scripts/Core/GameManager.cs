@@ -47,6 +47,9 @@ public class GameManager : MonoBehaviour
     private bool isGameOver = false;
     private bool isLevelCompleted = false;
 
+    // Защита от двойного вызова кнопками (Inspector + код), иначе сцена грузится дважды.
+    private bool isLeavingLevel;
+
     void Awake()
     {
         if (Instance == null) Instance = this;
@@ -142,6 +145,9 @@ public class GameManager : MonoBehaviour
 
     public void LoadNextLevel()
     {
+        if (isLeavingLevel) return;
+        isLeavingLevel = true;
+
         Time.timeScale = 1f;
         YG2.SaveProgress();
         if (YG2.isSDKEnabled) YG2.InterstitialAdvShow();
@@ -174,6 +180,9 @@ public class GameManager : MonoBehaviour
 
     public void RestartLevel()
     {
+        if (isLeavingLevel) return;
+        isLeavingLevel = true;
+
         Time.timeScale = 1f;
         YG2.SaveProgress();
         if (YG2.isSDKEnabled) YG2.InterstitialAdvShow();
@@ -182,6 +191,9 @@ public class GameManager : MonoBehaviour
 
     public void BackToMenu()
     {
+        if (isLeavingLevel) return;
+        isLeavingLevel = true;
+
         Time.timeScale = 1f;
         YG2.SaveProgress();
         if (YG2.isSDKEnabled) YG2.InterstitialAdvShow();

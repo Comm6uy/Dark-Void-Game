@@ -52,9 +52,13 @@ public class NavMeshBootstrap : MonoBehaviour
 
         foreach (NavMeshAgent agent in agents)
         {
-            // Рука намеренно работает без навигатора — её не трогаем.
-            if (agent != null && agent.enabled && agent.GetComponent<HandEnemy>() == null)
-                agent.enabled = false;
+            if (agent == null) continue;
+
+            BaseEnemy enemy = agent.GetComponent<BaseEnemy>();
+            // Мёртвых и Руку (ей навигатор не нужен) не трогаем.
+            if ((enemy != null && enemy.IsDead) || agent.GetComponent<HandEnemy>() != null) continue;
+
+            if (agent.enabled) agent.enabled = false;
         }
 
         surface.BuildNavMesh();
@@ -62,6 +66,8 @@ public class NavMeshBootstrap : MonoBehaviour
         foreach (NavMeshAgent agent in agents)
         {
             if (agent == null || agent.GetComponent<HandEnemy>() != null) continue;
+            BaseEnemy enemy = agent.GetComponent<BaseEnemy>();
+            if (enemy != null && enemy.IsDead) continue;
             if (!agent.enabled) agent.enabled = true;
         }
 
@@ -76,6 +82,8 @@ public class NavMeshBootstrap : MonoBehaviour
         foreach (NavMeshAgent agent in agents)
         {
             if (agent == null || !agent.enabled || agent.GetComponent<HandEnemy>() != null) continue;
+            BaseEnemy enemy = agent.GetComponent<BaseEnemy>();
+            if (enemy != null && enemy.IsDead) continue;
             if (agent.isOnNavMesh) continue;
 
             if (NavMesh.SamplePosition(agent.transform.position, out NavMeshHit hit, 25f, NavMesh.AllAreas))

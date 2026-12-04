@@ -157,6 +157,13 @@ public abstract class BaseEnemy : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
+
+        // Сразу убираем агента и объект из симуляции, чтобы до конца кадра
+        // его не могло перетащить Warp'ом при перепечке навимеша.
+        SetAgentStopped(true);
+        if (agent != null) agent.enabled = false;
+        gameObject.SetActive(false);
+
         GameEvents.EnemyKilled();
 
         // Враг уничтожается. Спавн новых врагов делается отдельным Spawner'ом.
