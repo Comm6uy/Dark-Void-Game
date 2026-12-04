@@ -1,79 +1,78 @@
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
+/// <summary>
+/// Проверяет попадание врага в луч ОСНОВНОГО фонарика (MainFlashlightLight).
+/// Аура игрока и сумеречное зрение урон не наносят.
+/// </summary>
 public class LightDetector : MonoBehaviour
 {
-    [Header("Ссылки")]
-    [SerializeField] private Transform flashlight;
+    [Header("Основной фонарик")]
+    [Tooltip("Ссылка на Light2D главного фонарика. Если пусто — ищем по тегу Flashlight.")]
+    [SerializeField] private Light2D mainFlashlightLight;
+    [SerializeField] private string flashlightTag = "Flashlight";
+    [Tooltip("Имя объекта фонарика в префабе игрока")]
+    [SerializeField] private string flashlightObjectName = "MainFlashlightLight";
 
-    [Header("Параметры света (если Light2D не найден)")]
+    [Header("Параметры луча")]
+    [SerializeField] private bool syncWithLight2D = true;
     [SerializeField] private float lightRange = 6f;
     [SerializeField] private float lightAngle = 60f;
-    [SerializeField] private bool syncWithLight2D = true;
     [SerializeField] private LayerMask wallMask;
 
     private Transform cachedFlashlight;
     private BaseFlashlight cachedBaseFlashlight;
-    private Light2D cachedLight2D;
+    private static bool warnedOnce;
 
-    void Start()
+    private void Start()
     {
-        if (flashlight != null)
+        if (mainFlashlightLight == null)
         {
-            cachedFlashlight = flashlight;
-        }
-        else
-        {
-            GameObject fl = GameObject.FindGameObjectWithTag("Flashlight");
-            if (fl != null)
-                cachedFlashlight = fl.transform;
-        }
-
-        // Если тег не назначен — берём первый фонарик в сцене.
-        if (cachedFlashlight == null)
-        {
-            BaseFlashlight flashlight = FindAnyObjectByType<BaseFlashlight>();
-            if (flashlight != null) cachedFlashlight = flashlight.transform;
+            GameObject go = GameObject.FindGameObjectWithTag(flashlightTag);
+            if (go != null &&
+                (string.IsNullOrWhiteSpace(flashlightObjectName) || go.name == flashlightObjectName))
+            {
+                mainFlashlightLight = go.GetComponent<Light2D>();
+            }
         }
 
-        if (cachedFlashlight != null)
+        if (mainFlashlightLight == null)
         {
-            // Ищем BaseFlashlight на самом объекте или на родителе (FlashlightPivot)
-            cachedBaseFlashlight = cachedFlashlight.GetComponentInParent<BaseFlashlight>();
-            cachedLight2D = cachedFlashlight.GetComponent<Light2D>();
+            if (!warnedOnce)
+            {
+                Debug.LogWarning("[LightDetector] MainFlashlightLight не найден — враги не будут реагировать на свет.");
+                warnedOnce = true;
+            }
+            return;
         }
+
+        cachedFlashlight = mainFlashlightLight.transform;
+        cachedBaseFlashlight = cachedFlashlight.GetComponentInParent<BaseFlashlight>();
     }
 
     public bool IsInLight()
     {
-        if (cachedFlashlight == null) return false;
+        if (mainFlashlightLight == null || cachedFlashlight == null) return false;
 
-        // 1. Главная проверка: если фонарик в КД (выключен) — свет не защищает от монстров
+        // Фонарик в перезарядке — защиты нет.
         if (cachedBaseFlashlight != null && !cachedBaseFlashlight.IsOn)
             return false;
 
-        // Дополнительная страховка по самому компоненту Light2D
-        if (cachedLight2D != null && !cachedLight2D.enabled)
+        if (!mainFlashlightLight.enabled)
             return false;
 
-        // 2. Берём актуальные дальность и угол луча (удобно для разных типов фонариков)
-        float currentRange = (syncWithLight2D && cachedLight2D != null)
-            ? cachedLight2D.pointLightOuterRadius
-            : lightRange;
-
-        float currentAngle = (syncWithLight2D && cachedLight2D != null)
-            ? cachedLight2D.pointLightOuterAngle
-            : lightAngle;
+        float currentRange = syncWithLight2D ? mainFlashlightLight.pointLightOuterRadius : lightRange;
+        float currentAngle = syncWithLight2D ? mainFlashlightLight.pointLightOuterAngle : lightAngle;
 
         Vector2 toTarget = transform.position - cachedFlashlight.position;
         float distance = toTarget.magnitude;
-
         if (distance > currentRange) return false;
 
+        // Направление берём именно у основного фонарика (он крутится вместе с FlashlightPivot).
         Vector2 forward = cachedFlashlight.up;
-        float angle = Vector2.Angle(forward, toTarget);
-        if (angle > currentAngle / 2f) return false;
+        if (Vector2.Angle(forward, toTarget) > currentAngle / 2f) return false;
 
+        // Стены закрывают луч; Рука всё равно игнорирует свет (у неё другая логика).
         RaycastHit2D hit = Physics2D.Raycast(
             cachedFlashlight.position,
             toTarget.normalized,

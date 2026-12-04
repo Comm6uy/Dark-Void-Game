@@ -23,8 +23,8 @@ public class FistEnemy : BaseEnemy
     [Tooltip("Задержка перед переходом во вторую фазу после того, как игрок убрал свет")]
     [SerializeField] private float rageDelay = 3f;
 
-    [Tooltip("Неуязвимость после получения урона")]
-    [SerializeField] private float invulnerabilityDuration = 1f;
+    [Tooltip("Неуязвимость после получения урона — защищает от слишком быстрой смерти")]
+    [SerializeField] private float invulnerabilityDuration = 3f;
 
     [SerializeField] private float shakeDuration = 0.3f;
     [SerializeField] private float shakeMagnitude = 0.06f;

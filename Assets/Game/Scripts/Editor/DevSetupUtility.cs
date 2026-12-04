@@ -23,7 +23,7 @@ public static class DevSetupUtility
     private static readonly Dictionary<string, string> SpritePaths = new Dictionary<string, string>
     {
         { "hand",   "Assets/Game/Tilesets/Resourceppack/Враги/Рука/рука.png" },
-        { "fist",   "Assets/Game/Tilesets/Resourceppack/Враги/Кулак/кулак.png" },
+        { "fist",   "Assets/Game/Tilesets/Resourceppack/Враги/Кулак/1.png" },
         { "rage",   "Assets/Game/Tilesets/Resourceppack/Враги/Кулак/3.png" },
         { "shadow", "Assets/Game/Tilesets/Resourceppack/Враги/Тень/тень.png" },
         { "melon",  "Assets/Game/Tilesets/Resourceppack/watermelon.png" },
@@ -62,7 +62,17 @@ public static class DevSetupUtility
             return;
         }
 
-        surface.BuildNavMesh();
+        NavMeshBootstrap bootstrap = surface.GetComponent<NavMeshBootstrap>();
+        if (bootstrap != null)
+        {
+            // В edit mode Awake не вызывается — подставляем ссылку вручную.
+            SerializedObject bootstrapSo = new SerializedObject(bootstrap);
+            bootstrapSo.FindProperty("surface").objectReferenceValue = surface;
+            bootstrapSo.ApplyModifiedPropertiesWithoutUndo();
+            bootstrap.Rebuild();
+        }
+        else surface.BuildNavMesh();
+
         NavMeshTriangulation tri = NavMesh.CalculateTriangulation();
         Debug.Log($"[SmokeTest] Вершин навимеша: {tri.vertices.Length}");
         if (tri.vertices.Length == 0)
@@ -174,6 +184,11 @@ public static class DevSetupUtility
 
             Serialize(detector, so => so.FindProperty("wallMask").intValue = LayerMask.GetMask("Wall"));
 
+            // Агент включается кодом после печки навимеша — иначе Unity ругается при загрузке сцены.
+            NavMeshAgent navAgent = contents.GetComponent<NavMeshAgent>();
+            if (navAgent != null)
+                Serialize(navAgent, so => so.FindProperty("m_Enabled").boolValue = false);
+
             if (contents.GetComponent<FistEnemy>() != null)
             {
                 Serialize(contents.GetComponent<FistEnemy>(), so =>
@@ -182,6 +197,7 @@ public static class DevSetupUtility
                     so.FindProperty("fallbackMoveSpeed").floatValue = speed;
                     so.FindProperty("calmSprite").objectReferenceValue = calm;
                     if (rage != null) so.FindProperty("rageSprite").objectReferenceValue = rage;
+                    so.FindProperty("invulnerabilityDuration").floatValue = 3f;
                 });
             }
 

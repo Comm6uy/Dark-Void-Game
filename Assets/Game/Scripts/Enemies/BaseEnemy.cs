@@ -45,6 +45,11 @@ public abstract class BaseEnemy : MonoBehaviour
     protected virtual void Start()
     {
         FindPlayer();
+
+        // Префабы приходят с выключенным агентом (иначе Unity ругается до печки навимеша).
+        if (agent != null && !agent.enabled && !ignoreObstacles)
+            agent.enabled = true;
+
         if (!ignoreObstacles) TryBindToNavMesh();
     }
 

@@ -33,7 +33,11 @@ public class NavMeshBootstrap : MonoBehaviour
         surface.collectObjects = CollectObjects.Volume;
         surface.center = volumeCenter;
         surface.size = volumeSize;
+    }
 
+    // Объекты сцены (тайлмапы, модификаторы) ещё не готовы в Awake — печём в Start.
+    private void Start()
+    {
         if (rebuildOnStart) Rebuild();
     }
 
@@ -42,19 +46,37 @@ public class NavMeshBootstrap : MonoBehaviour
     {
         if (surface == null) return;
 
+        // Временно выключаем агентов, иначе Unity ругается
+        // "Failed to create agent because there is no valid NavMesh" при AddNavMeshData.
+        NavMeshAgent[] agents = FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None);
+
+        foreach (NavMeshAgent agent in agents)
+        {
+            // Рука намеренно работает без навигатора — её не трогаем.
+            if (agent != null && agent.enabled && agent.GetComponent<HandEnemy>() == null)
+                agent.enabled = false;
+        }
+
         surface.BuildNavMesh();
-        BindAgents();
+
+        foreach (NavMeshAgent agent in agents)
+        {
+            if (agent == null || agent.GetComponent<HandEnemy>() != null) continue;
+            if (!agent.enabled) agent.enabled = true;
+        }
+
+        BindAgents(agents);
         Debug.Log("[NavMeshBootstrap] 2D-навимеш перепечён, агенты привязаны.");
     }
 
-    private static void BindAgents()
+    private static void BindAgents(NavMeshAgent[] agents)
     {
-        NavMeshAgent[] agents = FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None);
         int bound = 0;
 
         foreach (NavMeshAgent agent in agents)
         {
-            if (agent == null || !agent.enabled || agent.isOnNavMesh) continue;
+            if (agent == null || !agent.enabled || agent.GetComponent<HandEnemy>() != null) continue;
+            if (agent.isOnNavMesh) continue;
 
             if (NavMesh.SamplePosition(agent.transform.position, out NavMeshHit hit, 25f, NavMesh.AllAreas))
             {

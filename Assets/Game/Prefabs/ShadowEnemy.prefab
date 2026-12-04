@@ -177,7 +177,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7531805935532644372}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 0.3
   m_Speed: 0.4
@@ -204,10 +204,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bca6ea3acfa5d114da2ead650c51bfe2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightDetector
-  flashlight: {fileID: 0}
+  mainFlashlightLight: {fileID: 0}
+  flashlightTag: Flashlight
+  flashlightObjectName: MainFlashlightLight
+  syncWithLight2D: 1
   lightRange: 6
   lightAngle: 60
-  syncWithLight2D: 1
   wallMask:
     serializedVersion: 2
     m_Bits: 128
@@ -227,6 +229,7 @@ MonoBehaviour:
   lightDetector: {fileID: 1355886269922774722}
   pathUpdateInterval: 0.15
   fallbackMoveSpeed: 1.8
+  ignoreObstacles: 0
   speed: 1.8
   lifetime: 15
   fadeDuration: 0.5
