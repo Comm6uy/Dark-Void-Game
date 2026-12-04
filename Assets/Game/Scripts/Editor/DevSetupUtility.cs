@@ -198,6 +198,7 @@ public static class DevSetupUtility
                     so.FindProperty("calmSprite").objectReferenceValue = calm;
                     if (rage != null) so.FindProperty("rageSprite").objectReferenceValue = rage;
                     so.FindProperty("invulnerabilityDuration").floatValue = 3f;
+                    so.FindProperty("damageExposureTime").floatValue = 0.7f;
                 });
             }
 

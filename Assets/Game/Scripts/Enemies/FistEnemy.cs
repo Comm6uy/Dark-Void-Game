@@ -2,15 +2,16 @@
 using UnityEngine;
 
 /// <summary>
-/// Кулак бродит за игроком. Свет наносит урон и заставляет закрыть глаз;
-/// после того как свет убрали, с задержкой rageDelay включается вторая фаза.
+/// Кулак бродит за игроком. Урон наносится только после непрерывного
+/// воздействия света MainFlashlightLight в течение damageExposureTime.
+/// Вторая фаза включается ТОЛЬКО после реально полученного урона,
+/// а не по таймеру и не по одному факту попадания в луч.
 /// </summary>
 public class FistEnemy : BaseEnemy
 {
     private enum FistState
     {
         Calm,       // Первая фаза
-        RageDelay,  // Свет убрали, идёт отсчёт до ярости
         Enraged     // Вторая фаза, быстрее
     }
 
@@ -19,19 +20,19 @@ public class FistEnemy : BaseEnemy
     [SerializeField] private float normalSpeed = 2f;
     [SerializeField] private float enragedSpeed = 4.2f;
 
-    [Header("Фазы и урон")]
-    [Tooltip("Задержка перед переходом во вторую фазу после того, как игрок убрал свет")]
-    [SerializeField] private float rageDelay = 3f;
+    [Header("Урон от света")]
+    [Tooltip("Сколько секунд подряд нужно светить, чтобы нанести 1 урон. Защищает от 'махания' фонариком.")]
+    [SerializeField] private float damageExposureTime = 0.7f;
 
-    [Tooltip("Неуязвимость после получения урона — защищает от слишком быстрой смерти")]
+    [Tooltip("Неуязвимость после получения урона")]
     [SerializeField] private float invulnerabilityDuration = 3f;
 
     [SerializeField] private float shakeDuration = 0.3f;
     [SerializeField] private float shakeMagnitude = 0.06f;
 
     [Header("Визуал")]
-    [SerializeField] private Sprite calmSprite; // fistCalm
-    [SerializeField] private Sprite rageSprite; // fistRage
+    [SerializeField] private Sprite calmSprite; // Кулак/1.png
+    [SerializeField] private Sprite rageSprite; // Кулак/3.png
     [SerializeField] private Transform visualRoot;
     [SerializeField] private Animator animator;
 
@@ -44,8 +45,12 @@ public class FistEnemy : BaseEnemy
     private FistState state = FistState.Calm;
     private bool wasInLight;
     private bool isCoveringEye;
+
+    private float lightExposure;       // сколько подряд секунд враг под светом
+    private bool hitThisExposure;      // за это попадание в луч урон уже был
+    private bool pendingEnrage;        // урон был — после ухода света включаем ярость
+
     private float invulnerableTimer;
-    private float rageTimer;
     private float shakeTimer;
 
     public bool IsCoveringEye => isCoveringEye;
@@ -90,7 +95,7 @@ public class FistEnemy : BaseEnemy
         base.Update();
         if (isDead) return;
 
-        // Неуязвимость: мигание + redshift, чтобы игрок видел, что урон не проходит.
+        // Неуязвимость: мигание + красный оттенок.
         if (invulnerableTimer > 0f)
         {
             invulnerableTimer -= Time.deltaTime;
@@ -113,47 +118,59 @@ public class FistEnemy : BaseEnemy
             if (shakeTimer <= 0f) visualRoot.localPosition = visualBasePosition;
         }
 
-        if (state == FistState.RageDelay && !wasInLight)
-        {
-            rageTimer -= Time.deltaTime;
-            if (rageTimer <= 0f) EnterEnraged();
-        }
-
         SyncAnimator();
     }
 
     protected override void HandleLightReaction(bool isInLight)
     {
-        if (isInLight && !wasInLight)
+        if (isDead) return;
+
+        if (isInLight)
         {
-            wasInLight = true;
+            if (!wasInLight)
+            {
+                // Новое попадание в луч: счётчик непрерывного света обнуляется,
+                // поэтому 'помахивание' фонариком урон не нанесёт.
+                wasInLight = true;
+                lightExposure = 0f;
+                hitThisExposure = false;
+            }
+
             isCoveringEye = true;
             SetAgentStopped(true);
 
-            if (invulnerableTimer <= 0f)
+            lightExposure += Time.deltaTime;
+            if (!hitThisExposure &&
+                invulnerableTimer <= 0f &&
+                lightExposure >= damageExposureTime)
             {
+                hitThisExposure = true;
                 TakeDamage(1);
+
                 invulnerableTimer = invulnerabilityDuration;
                 shakeTimer = shakeDuration;
                 GameEvents.EnemyRepelled();
                 SetAnimTrigger("OnHit");
+
+                // Фаза меняется только потому, что урон реально прошёл.
+                if (!IsEnraged) pendingEnrage = true;
             }
         }
-        else if (!isInLight && wasInLight)
+        else if (wasInLight)
         {
             wasInLight = false;
+            lightExposure = 0f;
+            hitThisExposure = false;
             isCoveringEye = false;
 
-            if (state == FistState.Enraged)
+            if (pendingEnrage)
             {
-                // Во второй фазе после света сразу возвращаемся к погоне.
-                SetAgentStopped(false);
+                pendingEnrage = false;
+                EnterEnraged();
             }
             else
             {
-                state = FistState.RageDelay;
-                rageTimer = rageDelay;
-                SetAgentStopped(true);
+                SetAgentStopped(false);
             }
         }
     }
@@ -168,6 +185,8 @@ public class FistEnemy : BaseEnemy
 
     private void EnterEnraged()
     {
+        if (isDead) return;
+
         state = FistState.Enraged;
         SetAgentSpeed(enragedSpeed);
         SetAgentStopped(false);
@@ -175,11 +194,10 @@ public class FistEnemy : BaseEnemy
         if (spriteRenderer != null && rageSprite != null)
             spriteRenderer.sprite = rageSprite;
 
-        Debug.Log("[FistEnemy] Вторая фаза: кулак разъярён!");
+        Debug.Log("[FistEnemy] Вторая фаза: кулак разъярён (после полученного урона)!");
     }
 
-    protected override bool CanMove() =>
-        !isCoveringEye && state != FistState.RageDelay && !isDead;
+    protected override bool CanMove() => !isCoveringEye && !isDead;
 
     private void SyncAnimator()
     {

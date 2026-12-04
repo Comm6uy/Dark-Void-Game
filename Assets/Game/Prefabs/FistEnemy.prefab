@@ -233,7 +233,7 @@ MonoBehaviour:
   maxHealth: 3
   normalSpeed: 2
   enragedSpeed: 4.2
-  rageDelay: 3
+  damageExposureTime: 0.7
   invulnerabilityDuration: 3
   shakeDuration: 0.3
   shakeMagnitude: 0.06
