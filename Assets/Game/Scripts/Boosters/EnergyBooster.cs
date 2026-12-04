@@ -12,7 +12,7 @@ public class EnergyBooster : BaseBooster
         if (playerFlashlight != null)
         {
             // Запускаем корутину через GameManager, так как ScriptableObject не может крутить корутины
-            GameManager.Instance.StartCoroutine(EnergyRoutine(playerFlashlight));
+            GameManager.Instance?.StartCoroutine(EnergyRoutine(playerFlashlight));
         }
     }
 

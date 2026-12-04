@@ -29,6 +29,13 @@ public class LightDetector : MonoBehaviour
                 cachedFlashlight = fl.transform;
         }
 
+        // Если тег не назначен — берём первый фонарик в сцене.
+        if (cachedFlashlight == null)
+        {
+            BaseFlashlight flashlight = FindAnyObjectByType<BaseFlashlight>();
+            if (flashlight != null) cachedFlashlight = flashlight.transform;
+        }
+
         if (cachedFlashlight != null)
         {
             // Ищем BaseFlashlight на самом объекте или на родителе (FlashlightPivot)

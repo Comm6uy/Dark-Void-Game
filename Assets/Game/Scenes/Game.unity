@@ -24450,6 +24450,8 @@ MonoBehaviour:
   coinsText: {fileID: 0}
   addedPopupText: {fileID: 0}
   prefix: "\u041C\u043E\u043D\u0435\u0442\u044B: "
+  showBalance: 1
+  balancePrefix: " | \u0411\u0430\u043B\u0430\u043D\u0441: "
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   popupColor: {r: 1, g: 0.85, b: 0.25, a: 1}
   popupDuration: 1.2
@@ -24783,6 +24785,7 @@ GameObject:
   - component: {fileID: 1976374943}
   - component: {fileID: 1976374942}
   - component: {fileID: 1976374941}
+  - component: {fileID: 1976374944}
   m_Layer: 0
   m_Name: NavMeshSurface
   m_TagString: Untagged
@@ -24852,6 +24855,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1976374944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1976374940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10e60d7b2f9b39c4b80530785cb3046e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NavMeshBootstrap
+  surface: {fileID: 0}
+  rebuildOnStart: 1
 --- !u!1 &2034309078
 GameObject:
   m_ObjectHideFlags: 0

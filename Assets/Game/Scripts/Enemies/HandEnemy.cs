@@ -1,5 +1,9 @@
 ﻿using UnityEngine;
 
+/// <summary>
+/// Рука тянется к игроку со всего экрана, игнорируя стены.
+/// 1 жизнь: стоит попасть в луч фонарика — умирает.
+/// </summary>
 public class HandEnemy : BaseEnemy
 {
     [Header("Параметры Руки")]
@@ -8,36 +12,24 @@ public class HandEnemy : BaseEnemy
     protected override void Awake()
     {
         base.Awake();
-        if (agent != null) agent.enabled = false; // Игнорирует стены
+
+        // Руке всё равно на препятствия: навигатор выключаем,
+        // базовый класс перейдёт на прямое движение к игроку.
+        if (agent != null) agent.enabled = false;
+        fallbackMoveSpeed = speed;
     }
 
     protected override void HandleLightReaction(bool isInLight)
     {
-        if (isInLight)
+        if (isInLight && !isDead)
         {
             GameEvents.EnemyRepelled();
             Die();
         }
     }
 
-    protected override bool CanMove() => !isDead;
+    protected override bool CanMove() => !isDead && !inLight;
 
-    protected override void UpdateMovement()
-    {
-        // Не используем, так как движение переопределено в Update для плавности
-    }
-
-    protected override void Update()
-    {
-        base.Update();
-        
-        if (CanMove() && lightDetector != null && !lightDetector.IsInLight())
-        {
-            transform.position = Vector3.MoveTowards(
-                transform.position,
-                player.position,
-                speed * Time.deltaTime
-            );
-        }
-    }
+    // Движение делает BaseEnemy.Update() через MoveTowardsPlayer().
+    protected override void UpdateMovement() { }
 }

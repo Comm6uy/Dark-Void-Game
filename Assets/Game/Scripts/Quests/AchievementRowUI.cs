@@ -75,7 +75,7 @@ public class AchievementRowUI : MonoBehaviour
         if (currentAchievement == null || currentAchievement.currentAmount < currentAchievement.targetAmount) return;
         if (YG2.saves.claimedAchievementIds.Contains(currentAchievement.id)) return;
 
-        YG2.saves.coinsCollected += currentAchievement.rewardCoins;
+        Wallet.AddToBalance(currentAchievement.rewardCoins);
         YG2.saves.claimedAchievementIds.Add(currentAchievement.id);
         YG2.SaveProgress();
 

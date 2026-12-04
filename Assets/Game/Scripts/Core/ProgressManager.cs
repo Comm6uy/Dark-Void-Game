@@ -25,7 +25,6 @@ public class ProgressManager : MonoBehaviour
         GameEvents.OnEnemyKilled += HandleEnemyKilled;
         GameEvents.OnPlayerDied += HandlePlayerDied;
         GameEvents.OnLevelCompleted += HandleLevelCompleted;
-        GameEvents.OnCoinsCollected += HandleCoinsCollected;
     }
 
     void OnDisable()
@@ -34,7 +33,6 @@ public class ProgressManager : MonoBehaviour
         GameEvents.OnEnemyKilled -= HandleEnemyKilled;
         GameEvents.OnPlayerDied -= HandlePlayerDied;
         GameEvents.OnLevelCompleted -= HandleLevelCompleted;
-        GameEvents.OnCoinsCollected -= HandleCoinsCollected;
     }
 
     private void HandleEnemyRepelled() => YG2.saves.enemiesRepelled++;
@@ -47,11 +45,8 @@ public class ProgressManager : MonoBehaviour
         YG2.SaveProgress(); 
     }
 
-    private void HandleCoinsCollected(int amount)
-    {
-        YG2.saves.coinsCollected += amount;
-    }
-
+    // Монеты уровня считает Wallet; здесь баланс не трогаем, чтобы не было двойного счёта.
+    
     public int EnemiesRepelled => YG2.saves.enemiesRepelled;
     public int EnemiesKilled => YG2.saves.enemiesKilled;
     public int LevelsCompleted => YG2.saves.levelsCompleted;
@@ -65,6 +60,8 @@ public class ProgressManager : MonoBehaviour
         YG2.saves.levelsCompleted = 0;
         YG2.saves.coinsCollected = 0;
         YG2.saves.deathsCount = 0;
+        Wallet.ResetSession();
+        BoosterShop.ResetOwned();
         YG2.SaveProgress(); // При сбросе сохраняем обязательно
     }
 }

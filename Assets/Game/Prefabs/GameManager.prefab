@@ -58,6 +58,7 @@ GameObject:
   m_Component:
   - component: {fileID: 772369738343641843}
   - component: {fileID: 175701520224171822}
+  - component: {fileID: 2775094655103439183}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -94,6 +95,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   deathScreen: {fileID: 0}
+  victoryScreen: {fileID: 0}
+  currentLevelId: 1
+  nextSceneName: 
   timerConfig: {fileID: 0}
   useCustomLevelTime: 0
   customLevelTime: 150
+  bankCoinsOnDeath: 1
+--- !u!114 &2775094655103439183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6296207212896300134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f41a8f484c959a4d8374fc219cf4682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoosterManager
+  activateOnLevelStart: 1

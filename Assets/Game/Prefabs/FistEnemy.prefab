@@ -224,10 +224,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FistEnemy
   playerTag: Player
-  lightDetector: {fileID: 0}
+  lightDetector: {fileID: 8972516199580566488}
   pathUpdateInterval: 0.15
+  fallbackMoveSpeed: 2
   maxHealth: 3
   normalSpeed: 2
   enragedSpeed: 4.2
-  calmSprite: {fileID: 0}
-  rageSprite: {fileID: 0}
+  rageDelay: 3
+  invulnerabilityDuration: 1
+  shakeDuration: 0.3
+  shakeMagnitude: 0.06
+  calmSprite: {fileID: -1326658239284028959, guid: e73ef4a077ed5614a95ab1b8c3760ff7, type: 3}
+  rageSprite: {fileID: 21300000, guid: a752bde3bf4898943bb8091a9e3256e6, type: 3}
+  visualRoot: {fileID: 0}
+  animator: {fileID: 0}

@@ -8,6 +8,7 @@ public class MoneyBooster : BaseBooster
     public override void Activate()
     {
         // Устанавливаем множитель в GameManager или CurrencyManager
-        GameManager.Instance.CurrentMoneyMultiplier = multiplier;
+        if (GameManager.Instance != null)
+            GameManager.Instance.CurrentMoneyMultiplier = multiplier;
     }
 }

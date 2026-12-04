@@ -28,5 +28,9 @@ namespace YG
         
         // Из DailyQuestManager (даты последних квестов, чтобы не сбрасывать их при каждом Awake)
         public string lastQuestsDate = "";
+
+        // Магазин бустеров: купленные бустеры и оставшееся число сессий
+        public List<string> ownedBoosterIds = new List<string>();
+        public List<int> ownedBoosterSessions = new List<int>();
     }
 }

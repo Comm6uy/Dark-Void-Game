@@ -83,7 +83,7 @@ public class QuestRowUI : MonoBehaviour
         if (YG2.saves.claimedQuestIds.Contains(currentQuest.id)) return;
 
         // 1. Начисляем монеты
-        YG2.saves.coinsCollected += currentQuest.rewardCoins;
+        Wallet.AddToBalance(currentQuest.rewardCoins);
         
         // 2. Помечаем квест как выполненный
         YG2.saves.claimedQuestIds.Add(currentQuest.id);

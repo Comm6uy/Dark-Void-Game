@@ -9,10 +9,21 @@ public abstract class BaseEnemy : MonoBehaviour
     [SerializeField] protected LightDetector lightDetector;
     [SerializeField] protected float pathUpdateInterval = 0.15f;
 
+    [Header("Движение без навимеша")]
+    [Tooltip("Скорость, используемая если NavMeshAgent отсутствует, выключен или вне навимеша")]
+    [SerializeField] protected float fallbackMoveSpeed = 2f;
+
     protected Transform player;
     protected NavMeshAgent agent;
     protected bool isDead = false;
+
+    /// <summary>Освещён ли враг в текущем кадре (кэш, чтобы не делать несколько рейкастов).</summary>
+    protected bool inLight;
+
     private float pathTimer;
+
+    public bool IsInLight => inLight;
+    public bool IsDead => isDead;
 
     protected virtual void Awake()
     {
@@ -29,18 +40,37 @@ public abstract class BaseEnemy : MonoBehaviour
 
     protected virtual void Start()
     {
+        FindPlayer();
+    }
+
+    private void FindPlayer()
+    {
         GameObject p = GameObject.FindGameObjectWithTag(playerTag);
+        if (p == null)
+        {
+            PlayerMovement movement = FindAnyObjectByType<PlayerMovement>();
+            if (movement != null) p = movement.gameObject;
+        }
+
         if (p != null) player = p.transform;
     }
 
     protected virtual void Update()
     {
-        if (isDead || player == null) return;
+        if (isDead) return;
 
-        bool inLight = lightDetector != null && lightDetector.IsInLight();
+        if (player == null)
+        {
+            FindPlayer();
+            if (player == null) return;
+        }
+
+        inLight = lightDetector != null && lightDetector.IsInLight();
         HandleLightReaction(inLight);
 
-        if (!isDead && CanMove())
+        if (isDead || !CanMove()) return;
+
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             pathTimer -= Time.deltaTime;
             if (pathTimer <= 0f)
@@ -49,12 +79,45 @@ public abstract class BaseEnemy : MonoBehaviour
                 pathTimer = pathUpdateInterval;
             }
         }
+        else
+        {
+            // Навимеш не собран — всё равно идем за игроком напрямую.
+            MoveTowardsPlayer(fallbackMoveSpeed);
+        }
     }
 
-    // Эти методы будут переопределяться в каждом конкретном враге
+    /// <summary>Прямое движение к игроку (Рука и аварийный режим для остальных).</summary>
+    protected void MoveTowardsPlayer(float speed)
+    {
+        if (player == null) return;
+        transform.position = Vector3.MoveTowards(
+            transform.position,
+            player.position,
+            speed * Time.deltaTime
+        );
+    }
+
+    protected void SetAgentStopped(bool stopped)
+    {
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+            agent.isStopped = stopped;
+    }
+
+    protected void SetAgentSpeed(float speed)
+    {
+        if (agent != null) agent.speed = speed;
+        fallbackMoveSpeed = speed;
+    }
+
+    // Эти методы переопределяются каждым конкретным врагом
     protected abstract void HandleLightReaction(bool isInLight);
     protected abstract bool CanMove();
-    protected abstract void UpdateMovement();
+
+    protected virtual void UpdateMovement()
+    {
+        if (agent != null && agent.enabled && agent.isOnNavMesh && player != null)
+            agent.SetDestination(player.position);
+    }
 
     public virtual void TakeDamage(int damage) { }
 
@@ -63,15 +126,15 @@ public abstract class BaseEnemy : MonoBehaviour
         if (isDead) return;
         isDead = true;
         GameEvents.EnemyKilled();
-        Destroy(gameObject); // Враг уничтожается. Спавн новых врагов лучше делать через отдельный Spawner
+
+        // Враг уничтожается. Спавн новых врагов делается отдельным Spawner'ом.
+        Destroy(gameObject);
     }
 
     protected virtual void OnTriggerEnter2D(Collider2D other)
     {
         if (isDead) return;
         if (other.CompareTag(playerTag))
-        {
             GameManager.Instance?.GameOver();
-        }
     }
 }

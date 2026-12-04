@@ -28,6 +28,9 @@ public class GameManager : MonoBehaviour
     [Header("Экономика")]
     public float CurrentMoneyMultiplier { get; set; } = 1f;
 
+    [Tooltip("Зачислять монеты за уровень на счёт и при смерти")]
+    [SerializeField] private bool bankCoinsOnDeath = true;
+
     public float CurrentTime { get; private set; }
     public float WarningThreshold => timerConfig != null ? timerConfig.warningThreshold : 30f;
     public bool IsTimerPaused { get; set; } = false;
@@ -57,6 +60,10 @@ public class GameManager : MonoBehaviour
 
         CurrentTime = GetInitialLevelTime();
         OnTimerChanged?.Invoke(CurrentTime, CurrentTime <= WarningThreshold);
+
+        // Сессия начинается с нуля; множитель сбрасывается после прошлого уровня.
+        Wallet.ResetSession();
+        CurrentMoneyMultiplier = 1f;
 
         StartCoroutine(AutoSaveRoutine());
     }
@@ -106,6 +113,7 @@ public class GameManager : MonoBehaviour
     public void AddCoins(int baseAmount)
     {
         int finalAmount = Mathf.RoundToInt(baseAmount * CurrentMoneyMultiplier);
+        Wallet.AddToSession(finalAmount);
         GameEvents.CoinsCollected(finalAmount);
         Debug.Log($"[GameManager] Получено монет: {finalAmount} (Множитель: x{CurrentMoneyMultiplier})");
     }
@@ -125,6 +133,7 @@ public class GameManager : MonoBehaviour
 
         int completedId = levelId > 0 ? levelId : currentLevelId;
         GameEvents.LevelCompleted(completedId);
+        Wallet.BankSession();
         YG2.SaveProgress();
 
         Time.timeScale = 0f;
@@ -155,6 +164,7 @@ public class GameManager : MonoBehaviour
         if (isGameOver) return;
         isGameOver = true;
 
+        if (bankCoinsOnDeath) Wallet.BankSession();
         YG2.SaveProgress();
         GameEvents.PlayerDied();
         Time.timeScale = 0f;

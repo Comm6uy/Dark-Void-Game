@@ -8,6 +8,6 @@ public class TimeBooster : BaseBooster
     public override void Activate()
     {
         // Предполагается, что в GameManager или LevelManager есть метод AddTime
-        GameManager.Instance.AddLevelTime(addedTime);
+        GameManager.Instance?.AddLevelTime(addedTime);
     }
 }
