@@ -99,5 +99,9 @@ public class LevelLootManager : MonoBehaviour
             spawnedChests[keyIndex].SetContainsKey(true);
             Debug.Log($"[LevelLootManager] Заспавнено сундуков: {spawnedChests.Count}. Ключ спрятан в сундуке #{keyIndex + 1}.");
         }
+
+        // Сундуки появились после первой печки — перепекаем навимеш,
+        // чтобы они стали препятствиями для врагов.
+        FindAnyObjectByType<NavMeshBootstrap>()?.Rebuild();
     }
 }

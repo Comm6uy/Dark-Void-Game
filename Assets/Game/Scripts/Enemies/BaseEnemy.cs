@@ -10,8 +10,11 @@ public abstract class BaseEnemy : MonoBehaviour
     [SerializeField] protected float pathUpdateInterval = 0.15f;
 
     [Header("Движение без навимеша")]
-    [Tooltip("Скорость, используемая если NavMeshAgent отсутствует, выключен или вне навимеша")]
+    [Tooltip("Скорость прямого движения (только для Руки, которая игнорирует препятствия)")]
     [SerializeField] protected float fallbackMoveSpeed = 2f;
+
+    [Tooltip("Игнорировать стены и предметы. Включать ТОЛЬКО для Руки!")]
+    [SerializeField] protected bool ignoreObstacles = false;
 
     protected Transform player;
     protected NavMeshAgent agent;
@@ -21,6 +24,7 @@ public abstract class BaseEnemy : MonoBehaviour
     protected bool inLight;
 
     private float pathTimer;
+    private float lastBindAttempt = -10f;
 
     public bool IsInLight => inLight;
     public bool IsDead => isDead;
@@ -41,6 +45,23 @@ public abstract class BaseEnemy : MonoBehaviour
     protected virtual void Start()
     {
         FindPlayer();
+        if (!ignoreObstacles) TryBindToNavMesh();
+    }
+
+    /// <summary>Привязать агента к навимешу (после рантайм-печки он мог не привязаться).</summary>
+    protected void TryBindToNavMesh()
+    {
+        if (agent == null || !agent.enabled || agent.isOnNavMesh) return;
+
+        if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 25f, NavMesh.AllAreas))
+        {
+            agent.Warp(hit.position);
+            Debug.Log($"[BaseEnemy] {name} привязан к навимешу.");
+        }
+        else
+        {
+            Debug.LogWarning($"[BaseEnemy] {name} вне навимеша — стоит на месте, чтобы не идти сквозь стены.");
+        }
     }
 
     private void FindPlayer()
@@ -79,14 +100,20 @@ public abstract class BaseEnemy : MonoBehaviour
                 pathTimer = pathUpdateInterval;
             }
         }
-        else
+        else if (ignoreObstacles)
         {
-            // Навимеш не собран — всё равно идем за игроком напрямую.
+            // Только Рука идёт напрямую и игнорирует стены — так задумано.
             MoveTowardsPlayer(fallbackMoveSpeed);
+        }
+        else if (Time.time - lastBindAttempt > 1f)
+        {
+            // Обычные враги НЕ идут сквозь стены: пытаемся перепривязаться, иначе стоим.
+            lastBindAttempt = Time.time;
+            TryBindToNavMesh();
         }
     }
 
-    /// <summary>Прямое движение к игроку (Рука и аварийный режим для остальных).</summary>
+    /// <summary>Прямое движение к игроку (только для Руки).</summary>
     protected void MoveTowardsPlayer(float speed)
     {
         if (player == null) return;

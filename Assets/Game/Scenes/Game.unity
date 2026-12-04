@@ -24822,9 +24822,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NavMeshPlus::NavMeshPlus.Components.NavMeshSurface
   m_AgentTypeID: 0
-  m_CollectObjects: 0
-  m_Size: {x: 10, y: 10, z: 10}
-  m_Center: {x: 0, y: 2, z: 0}
+  m_CollectObjects: 1
+  m_Size: {x: 140, y: 6, z: 100}
+  m_Center: {x: 0, y: 0, z: 0}
   m_LayerMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -24869,6 +24869,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NavMeshBootstrap
   surface: {fileID: 0}
   rebuildOnStart: 1
+  volumeSize: {x: 140, y: 6, z: 100}
+  volumeCenter: {x: 0, y: 0, z: 0}
 --- !u!1 &2034309078
 GameObject:
   m_ObjectHideFlags: 0

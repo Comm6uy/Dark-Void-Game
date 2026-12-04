@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4673638079771494820}
   - component: {fileID: 2966367197784260138}
   - component: {fileID: 6483420500374034410}
+  - component: {fileID: 7682442996786286124}
   m_Layer: 0
   m_Name: LootChest
   m_TagString: Untagged
@@ -152,16 +153,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33f44292a3584d539739c4de7ed73cad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LootChest
-  requireKeyPress: 1
-  interactKey: 19
-  interactHint: {fileID: 0}
-  energyBooster: {fileID: 11400000, guid: 7f757ef639187f74894f26d73fb76269, type: 2}
-  timeBooster: {fileID: 11400000, guid: 0e5a9a819521f514cba3ede00047f909, type: 2}
-  coinsWeight: 50
-  energyBoosterWeight: 25
-  timeBoosterWeight: 25
+  hintText: "[E] \u041E\u0442\u043A\u0440\u044B\u0442\u044C"
   minCoins: 10
   maxCoins: 50
   spriteRenderer: {fileID: 0}
   openedSprite: {fileID: 0}
   openedTint: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+--- !u!114 &7682442996786286124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5459659137321300284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9809bf1345abc5648af68b3a82653f08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NavMeshPlus::NavMeshPlus.Components.NavMeshModifier
+  m_OverrideArea: 1
+  m_Area: 1
+  m_IgnoreFromBuild: 0
+  m_AffectedAgents: ffffffff

@@ -13,8 +13,9 @@ public class HandEnemy : BaseEnemy
     {
         base.Awake();
 
-        // Руке всё равно на препятствия: навигатор выключаем,
-        // базовый класс перейдёт на прямое движение к игроку.
+        // Руке всё равно на препятствия: навигатор выключаем и включаем
+        // прямое движение. Это единственный враг, который идёт сквозь стены.
+        ignoreObstacles = true;
         if (agent != null) agent.enabled = false;
         fallbackMoveSpeed = speed;
     }

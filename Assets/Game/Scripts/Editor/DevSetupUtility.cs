@@ -17,6 +17,7 @@ public static class DevSetupUtility
     private const string HandPrefab = "Assets/Game/Prefabs/HandEnemy.prefab";
     private const string FistPrefab = "Assets/Game/Prefabs/FistEnemy.prefab";
     private const string ShadowPrefab = "Assets/Game/Prefabs/ShadowEnemy.prefab";
+    private const string ChestPrefab = "Assets/Game/Prefabs/LootChest.prefab";
     private const string BoosterFolder = "Assets/Game/Resources/Boosters";
 
     private static readonly Dictionary<string, string> SpritePaths = new Dictionary<string, string>
@@ -42,6 +43,7 @@ public static class DevSetupUtility
         WireEnemyPrefab(ShadowPrefab, "shadow", null, 1.8f);
         AddBoosterManagerToGameManager();
         AddNavMeshBootstrapToScene();
+        AddObstacleModifierToChest();
         CreateBoosterAssets();
 
         AssetDatabase.SaveAssets();
@@ -61,14 +63,38 @@ public static class DevSetupUtility
         }
 
         surface.BuildNavMesh();
-        int vertices = NavMesh.CalculateTriangulation().vertices.Length;
-        Debug.Log($"[SmokeTest] Вершин навимеша: {vertices}");
-        if (vertices == 0) Debug.LogError("[SmokeTest] Навимеш пустой — враги не смогут ходить по сцене.");
+        NavMeshTriangulation tri = NavMesh.CalculateTriangulation();
+        Debug.Log($"[SmokeTest] Вершин навимеша: {tri.vertices.Length}");
+        if (tri.vertices.Length == 0)
+            Debug.LogError("[SmokeTest] Навимеш пустой — враги не смогут ходить по сцене.");
+
+        Bounds navBounds = new Bounds(tri.vertices[0], Vector3.zero);
+        foreach (Vector3 v in tri.vertices) navBounds.Encapsulate(v);
+        Debug.Log($"[SmokeTest] Границы навимеша: {navBounds}");
+
+        // Тайл стены на карте (4, -9) должен быть вырезан из навимеша.
+        bool wallWalkable = NavMesh.SamplePosition(new Vector3(4f, -9f, 0f), out _, 0.1f, NavMesh.AllAreas);
+        Debug.Log($"[SmokeTest] Стена (4,-9) проходима: {wallWalkable}");
+        if (wallWalkable) Debug.LogError("[SmokeTest] Стена НЕ вырезана из навимеша — враги пройдут сквозь неё.");
+
+        foreach (BaseEnemy enemy in UnityEngine.Object.FindObjectsByType<BaseEnemy>(FindObjectsSortMode.None))
+        {
+            bool near = NavMesh.SamplePosition(enemy.transform.position, out _, 5f, NavMesh.AllAreas);
+            Debug.Log($"[SmokeTest] Враг '{enemy.name}' в зоне навимеша: {near}");
+            if (!near) Debug.LogError($"[SmokeTest] Враг '{enemy.name}' вне навимеша — будет стоять.");
+        }
 
         CheckPrefab(HandPrefab, typeof(HandEnemy), typeof(LightDetector), typeof(Collider2D));
         CheckPrefab(FistPrefab, typeof(FistEnemy), typeof(LightDetector), typeof(NavMeshAgent));
         CheckPrefab(ShadowPrefab, typeof(ShadowEnemy), typeof(LightDetector), typeof(NavMeshAgent));
         CheckPrefab(GameManagerPrefab, typeof(GameManager), typeof(BoosterManager));
+
+        GameObject chest = AssetDatabase.LoadAssetAtPath<GameObject>(ChestPrefab);
+        NavMeshModifier chestModifier = chest != null ? chest.GetComponent<NavMeshModifier>() : null;
+        if (chestModifier == null || !chestModifier.overrideArea || chestModifier.area != 1)
+            Debug.LogError("[SmokeTest] Сундук не помечен как Not Walkable.");
+        else
+            Debug.Log("[SmokeTest] Сундук — препятствие навимеша.");
 
         BaseBooster[] boosters = Resources.LoadAll<BaseBooster>("Boosters");
         Debug.Log($"[SmokeTest] Бустеров в Resources: {boosters.Length}");
@@ -195,6 +221,36 @@ public static class DevSetupUtility
                 PrefabUtility.SaveAsPrefabAsset(contents, GameManagerPrefab);
                 Debug.Log("[DevSetupUtility] BoosterManager добавлен на GameManager.prefab.");
             }
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(contents);
+        }
+    }
+
+    [MenuItem("DARK VOID/Setup Chest Obstacle")]
+    public static void AddObstacleModifierToChest()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ChestPrefab);
+        if (prefab == null)
+        {
+            Debug.LogWarning($"[DevSetupUtility] {ChestPrefab} не найден.");
+            return;
+        }
+
+        GameObject contents = PrefabUtility.LoadPrefabContents(ChestPrefab);
+        try
+        {
+            NavMeshModifier modifier = contents.GetComponent<NavMeshModifier>();
+            if (modifier == null) modifier = contents.AddComponent<NavMeshModifier>();
+
+            modifier.overrideArea = true;
+            modifier.area = 1; // Not Walkable — сундук blocking для навимеша
+            modifier.ignoreFromBuild = false;
+            EditorUtility.SetDirty(modifier);
+
+            PrefabUtility.SaveAsPrefabAsset(contents, ChestPrefab);
+            Debug.Log("[DevSetupUtility] Сундук помечен как препятствие навимеша.");
         }
         finally
         {
