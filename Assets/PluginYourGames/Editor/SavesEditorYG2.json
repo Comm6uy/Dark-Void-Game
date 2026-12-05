@@ -3,7 +3,7 @@
     "enemiesRepelled": 34,
     "enemiesKilled": 7,
     "levelsCompleted": 1,
-    "coinsCollected": 30,
+    "coinsCollected": 41,
     "deathsCount": 7,
     "crystalsCollected": 0,
     "lastDailyRewardDate": "2026-11-19",
@@ -34,5 +34,5 @@
         false,
         false
     ],
-    "idSave": 122
+    "idSave": 125
 }
