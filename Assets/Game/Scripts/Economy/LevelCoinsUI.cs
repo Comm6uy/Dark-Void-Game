@@ -2,21 +2,18 @@
 using UnityEngine;
 
 /// <summary>
-/// Показывает монеты, заработанные за текущий уровень (0 на старте),
-/// и постоянный счёт игрока. Баланс зачисляется в Wallet.BankSession()
-/// на победе/смерти.
+/// Показывает постоянный баланс и заработок текущего захода в отдельных полях.
+/// Зачислением монет управляют Wallet и GameManager, а не UI.
 /// </summary>
 public class LevelCoinsUI : MonoBehaviour
 {
     [Header("Ссылки UI")]
-    [SerializeField] private TMP_Text coinsText;
+    [SerializeField] private TMP_Text currentBalanceText;
+    [SerializeField] private TMP_Text runEarningsText;
     [Tooltip("Опционально: отдельный текст рядом для всплывающего +25")]
     [SerializeField] private TMP_Text addedPopupText;
 
     [Header("Настройки отображения")]
-    [SerializeField] private string prefix = ""; // Например, "Монеты: "
-    [SerializeField] private bool showBalance = true;
-    [SerializeField] private string balancePrefix = " | Баланс: ";
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color popupColor = new Color(1f, 0.85f, 0.25f, 1f);
     [SerializeField] private float popupDuration = 1.2f;
@@ -29,11 +26,8 @@ public class LevelCoinsUI : MonoBehaviour
 
     private void Awake()
     {
-        if (coinsText == null)
-            coinsText = GetComponent<TMP_Text>();
-
-        if (coinsText != null)
-            defaultScale = coinsText.rectTransform.localScale;
+        if (runEarningsText != null)
+            defaultScale = runEarningsText.rectTransform.localScale;
 
         if (addedPopupText != null)
             addedPopupText.gameObject.SetActive(false);
@@ -56,16 +50,16 @@ public class LevelCoinsUI : MonoBehaviour
 
     private void Update()
     {
-        if (coinsText == null || popupTimer <= 0f) return;
+        if (runEarningsText == null || popupTimer <= 0f) return;
 
         popupTimer -= Time.unscaledDeltaTime;
         float t = Mathf.Clamp01(popupTimer / popupDuration);
-        coinsText.rectTransform.localScale = Vector3.Lerp(defaultScale, defaultScale * punchScale, t);
+        runEarningsText.rectTransform.localScale = Vector3.Lerp(defaultScale, defaultScale * punchScale, t);
 
         if (popupTimer <= 0f)
         {
-            coinsText.rectTransform.localScale = defaultScale;
-            coinsText.color = normalColor;
+            runEarningsText.rectTransform.localScale = defaultScale;
+            runEarningsText.color = normalColor;
 
             if (addedPopupText != null)
                 addedPopupText.gameObject.SetActive(false);
@@ -82,8 +76,8 @@ public class LevelCoinsUI : MonoBehaviour
         if (amount <= 0) return;
 
         popupTimer = popupDuration;
-        if (coinsText != null)
-            coinsText.color = popupColor;
+        if (runEarningsText != null)
+            runEarningsText.color = popupColor;
 
         if (addedPopupText != null)
         {
@@ -95,12 +89,10 @@ public class LevelCoinsUI : MonoBehaviour
 
     private void UpdateText()
     {
-        if (coinsText == null) return;
+        if (currentBalanceText != null)
+            currentBalanceText.text = $"{Wallet.Balance} M";
 
-        string text = $"{prefix}{Wallet.SessionEarned}";
-        if (showBalance)
-            text += $"{balancePrefix}{Wallet.Balance}";
-
-        coinsText.text = text;
+        if (runEarningsText != null)
+            runEarningsText.text = $"{Wallet.SessionEarned} M";
     }
 }
