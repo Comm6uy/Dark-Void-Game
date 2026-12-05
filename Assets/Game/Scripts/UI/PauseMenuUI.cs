@@ -144,6 +144,13 @@ public class PauseMenuUI : MonoBehaviour
         gameManager.BackToMenu();
     }
 
+    public void BackToLevels()
+    {
+        if (!CanLeave()) return;
+        LevelSelectUI.RequestOpenOnNextMenu();
+        BackToMenu();
+    }
+
     private bool CanLeave()
     {
         return manualPause && !runEnded && !EndScreenVisible &&
