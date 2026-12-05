@@ -1,98 +1,137 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
+using YG;
 
 /// <summary>
-/// Показывает постоянный баланс и заработок текущего захода в отдельных полях.
+/// Временно показывает баланс с ещё не зачисленным заработком и белую надпись +N.
 /// Зачислением монет управляют Wallet и GameManager, а не UI.
 /// </summary>
 public class LevelCoinsUI : MonoBehaviour
 {
     [Header("Ссылки UI")]
     [SerializeField] private TMP_Text currentBalanceText;
+    [SerializeField] private Image coinIcon;
     [SerializeField] private TMP_Text runEarningsText;
-    [Tooltip("Опционально: отдельный текст рядом для всплывающего +25")]
-    [SerializeField] private TMP_Text addedPopupText;
+    [SerializeField] private TMP_Text plusSignText;
 
     [Header("Настройки отображения")]
-    [SerializeField] private Color normalColor = Color.white;
-    [SerializeField] private Color popupColor = new Color(1f, 0.85f, 0.25f, 1f);
-    [SerializeField] private float popupDuration = 1.2f;
-    [SerializeField] private float punchScale = 1.15f;
+    [Min(0f)]
+    [SerializeField] private float earningsHoldDuration = 2.5f;
+    [Min(0.01f)]
+    [SerializeField] private float earningsFadeDuration = 0.5f;
+    [Tooltip("Общий баланс исчезает на столько секунд позже заработка попытки.")]
+    [Min(0f)]
+    [SerializeField] private float balanceExtraDuration = 2.5f;
 
     public int SessionCoins => Wallet.SessionEarned;
 
-    private float popupTimer;
-    private Vector3 defaultScale = Vector3.one;
-
-    private void Awake()
-    {
-        if (runEarningsText != null)
-            defaultScale = runEarningsText.rectTransform.localScale;
-
-        if (addedPopupText != null)
-            addedPopupText.gameObject.SetActive(false);
-
-        UpdateText();
-    }
+    private int previousSessionEarned;
+    private float earningsElapsed;
+    private bool earningsVisible;
+    private bool balanceVisible;
 
     private void OnEnable()
     {
         Wallet.Changed += HandleWalletChanged;
-        GameEvents.OnCoinsCollected += ShowPopup;
+        previousSessionEarned = Wallet.SessionEarned;
+        HideEarnings();
+        HideBalance();
+        earningsElapsed = 0f;
         UpdateText();
     }
 
     private void OnDisable()
     {
         Wallet.Changed -= HandleWalletChanged;
-        GameEvents.OnCoinsCollected -= ShowPopup;
+        HideEarnings();
+        HideBalance();
     }
 
     private void Update()
     {
-        if (runEarningsText == null || popupTimer <= 0f) return;
+        // Используем игровое время: ручная пауза останавливает Time.timeScale.
+        // Проверка YG также сохраняет надпись во время платформенной паузы/рекламы.
+        if ((!earningsVisible && !balanceVisible) || YG2.isPauseGame || YG2.nowAdsShow) return;
 
-        popupTimer -= Time.unscaledDeltaTime;
-        float t = Mathf.Clamp01(popupTimer / popupDuration);
-        runEarningsText.rectTransform.localScale = Vector3.Lerp(defaultScale, defaultScale * punchScale, t);
+        earningsElapsed += Time.deltaTime;
+        float fadeProgress = Mathf.Clamp01(
+            (earningsElapsed - earningsHoldDuration) / Mathf.Max(0.01f, earningsFadeDuration));
+        if (earningsVisible)
+            SetEarningsOpacity(1f - Mathf.SmoothStep(0f, 1f, fadeProgress));
 
-        if (popupTimer <= 0f)
-        {
-            runEarningsText.rectTransform.localScale = defaultScale;
-            runEarningsText.color = normalColor;
+        if (fadeProgress >= 1f)
+            HideEarnings();
 
-            if (addedPopupText != null)
-                addedPopupText.gameObject.SetActive(false);
-        }
+        float balanceFadeProgress = Mathf.Clamp01(
+            (earningsElapsed - earningsHoldDuration - balanceExtraDuration) /
+            Mathf.Max(0.01f, earningsFadeDuration));
+        if (balanceVisible)
+            SetBalanceOpacity(1f - Mathf.SmoothStep(0f, 1f, balanceFadeProgress));
+        if (balanceFadeProgress >= 1f)
+            HideBalance();
     }
 
     private void HandleWalletChanged()
     {
+        int sessionEarned = Wallet.SessionEarned;
         UpdateText();
-    }
 
-    private void ShowPopup(int amount)
-    {
-        if (amount <= 0) return;
-
-        popupTimer = popupDuration;
-        if (runEarningsText != null)
-            runEarningsText.color = popupColor;
-
-        if (addedPopupText != null)
+        if (sessionEarned > previousSessionEarned)
         {
-            addedPopupText.text = $"+{amount}";
-            addedPopupText.color = popupColor;
-            addedPopupText.gameObject.SetActive(true);
+            earningsElapsed = 0f;
+            earningsVisible = true;
+            balanceVisible = true;
+            SetEarningsOpacity(1f);
+            SetBalanceOpacity(1f);
         }
+        else if (sessionEarned <= 0)
+        {
+            // Сброс попытки или зачисление: никаких устаревших +N после победы.
+            HideEarnings();
+        }
+
+        previousSessionEarned = sessionEarned;
     }
 
     private void UpdateText()
     {
         if (currentBalanceText != null)
-            currentBalanceText.text = $"{Wallet.Balance} M";
+        {
+            currentBalanceText.text = $"{(long)Wallet.Balance + Wallet.SessionEarned} M";
+        }
 
         if (runEarningsText != null)
             runEarningsText.text = $"{Wallet.SessionEarned} M";
+    }
+
+    private void HideEarnings()
+    {
+        earningsVisible = false;
+        SetEarningsOpacity(0f);
+    }
+
+    private void HideBalance()
+    {
+        balanceVisible = false;
+        SetBalanceOpacity(0f);
+    }
+
+    private void SetBalanceOpacity(float alpha)
+    {
+        if (currentBalanceText != null)
+            currentBalanceText.color = new Color(1f, 1f, 1f, alpha);
+        if (coinIcon != null)
+            coinIcon.color = new Color(1f, 1f, 1f, alpha);
+    }
+
+    private void SetEarningsOpacity(float alpha)
+    {
+        // Прозрачность вместо SetActive сохраняет раскладку CurrencyPanel без скачков.
+        Color color = new Color(1f, 1f, 1f, alpha);
+        if (plusSignText != null)
+            plusSignText.color = color;
+        if (runEarningsText != null)
+            runEarningsText.color = color;
     }
 }
