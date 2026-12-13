@@ -14,7 +14,7 @@ public class NoteSpawner : MonoBehaviour, IItemSpawn
             return;
         }
 
-        NoteSpawnZone[] allPoints = FindObjectsByType<NoteSpawnZone>(FindObjectsSortMode.None);
+        NoteSpawnZone[] allPoints = FindObjectsByType<NoteSpawnZone>();
         if (allPoints.Length == 0)
         {
             Debug.LogWarning("[NoteSpawner] На сцене нет ни одного NoteSpawnZone!");

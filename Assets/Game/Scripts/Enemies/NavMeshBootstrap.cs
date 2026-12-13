@@ -48,7 +48,7 @@ public class NavMeshBootstrap : MonoBehaviour
 
         // Временно выключаем агентов, иначе Unity ругается
         // "Failed to create agent because there is no valid NavMesh" при AddNavMeshData.
-        NavMeshAgent[] agents = FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None);
+        NavMeshAgent[] agents = FindObjectsByType<NavMeshAgent>();
 
         foreach (NavMeshAgent agent in agents)
         {

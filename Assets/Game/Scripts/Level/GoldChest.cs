@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 /// <summary>
@@ -13,7 +12,7 @@ public class GoldChest : LootChest
     [SerializeField] private int goldenMinCoins = 150;
     [SerializeField] private int goldenMaxCoins = 300;
 
-    public event Action OnLockedInteract;
+    public event System.Action OnLockedInteract;
 
     public override string GetHintText()
     {

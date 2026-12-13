@@ -53,7 +53,7 @@ public class EnemySpawner : MonoBehaviour
         spawnTimer = spawnInterval;
 
         if (zones == null)
-            zones = FindObjectsByType<EnemySpawnZone>(FindObjectsSortMode.None);
+            zones = FindObjectsByType<EnemySpawnZone>();
         if (zones.Length == 0) return;
 
         if (CountAliveEnemies() >= maxAliveEnemies) return;
@@ -70,7 +70,7 @@ public class EnemySpawner : MonoBehaviour
 
     private int CountAliveEnemies()
     {
-        BaseEnemy[] enemies = FindObjectsByType<BaseEnemy>(FindObjectsSortMode.None);
+        BaseEnemy[] enemies = FindObjectsByType<BaseEnemy>();
         int count = 0;
         foreach (BaseEnemy enemy in enemies)
             if (!enemy.IsDead) count++;

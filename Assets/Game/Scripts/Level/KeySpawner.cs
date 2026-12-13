@@ -13,7 +13,7 @@ public class KeySpawner : MonoBehaviour, IItemSpawn
             return;
         }
 
-        KeySpawnZone[] zones = FindObjectsByType<KeySpawnZone>(FindObjectsSortMode.None);
+        KeySpawnZone[] zones = FindObjectsByType<KeySpawnZone>();
         if (zones.Length == 0)
         {
             Debug.LogWarning("[KeySpawner] На сцене нет ни одного KeySpawnZone — ключ не появился!");

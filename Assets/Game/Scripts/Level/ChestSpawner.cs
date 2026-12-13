@@ -35,7 +35,7 @@ public class ChestSpawner : MonoBehaviour, IItemSpawn
             return;
         }
 
-        ChestSpawnPoint[] allPoints = FindObjectsByType<ChestSpawnPoint>(FindObjectsSortMode.None);
+        ChestSpawnPoint[] allPoints = FindObjectsByType<ChestSpawnPoint>();
         if (allPoints.Length == 0)
         {
             Debug.LogWarning("[ChestSpawner] На сцене нет ни одного ChestSpawnPoint!");

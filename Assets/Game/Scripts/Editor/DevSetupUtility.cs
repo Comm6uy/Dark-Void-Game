@@ -91,7 +91,7 @@ public static class DevSetupUtility
         Debug.Log($"[SmokeTest] Стена (4,-9) проходима: {wallWalkable}");
         if (wallWalkable) Debug.LogError("[SmokeTest] Стена НЕ вырезана из навимеша — враги пройдут сквозь неё.");
 
-        foreach (BaseEnemy enemy in UnityEngine.Object.FindObjectsByType<BaseEnemy>(FindObjectsSortMode.None))
+        foreach (BaseEnemy enemy in UnityEngine.Object.FindObjectsByType<BaseEnemy>())
         {
             bool near = NavMesh.SamplePosition(enemy.transform.position, out _, 5f, NavMesh.AllAreas);
             Debug.Log($"[SmokeTest] Враг '{enemy.name}' в зоне навимеша: {near}");

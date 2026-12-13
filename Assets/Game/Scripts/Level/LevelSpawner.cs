@@ -11,7 +11,7 @@ public class LevelSpawner : MonoBehaviour
 
     private void Start()
     {
-        MonoBehaviour[] all = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+        MonoBehaviour[] all = FindObjectsByType<MonoBehaviour>();
         foreach (MonoBehaviour behaviour in all)
         {
             if (behaviour is IItemSpawn spawner)

@@ -14,7 +14,7 @@ public abstract class SpawnZone : MonoBehaviour
     [SerializeField] protected float spawnChance = 1f;
 
     public string RoomId => string.IsNullOrWhiteSpace(roomId)
-        ? $"Zone_{GetInstanceID()}"
+        ? $"Zone_{GetEntityId()}"
         : roomId.Trim();
 
     public float SpawnChance => spawnChance;
