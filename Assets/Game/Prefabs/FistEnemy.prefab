@@ -230,11 +230,13 @@ MonoBehaviour:
   pathUpdateInterval: 0.15
   fallbackMoveSpeed: 2
   ignoreObstacles: 0
-  maxHealth: 3
+  maxHealth: 2
   normalSpeed: 2
   enragedSpeed: 4.2
   damageExposureTime: 0.7
-  invulnerabilityDuration: 3
+  minStunDuration: 4
+  maxStunDuration: 10
+  enrageGraceTime: 0.4
   shakeDuration: 0.3
   shakeMagnitude: 0.06
   calmSprite: {fileID: 21300000, guid: 6e32c2343e96b3d4e8824313e0eec6ea, type: 3}
