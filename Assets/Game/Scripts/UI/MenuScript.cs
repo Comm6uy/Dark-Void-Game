@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class MenuScript : MonoBehaviour
 {
@@ -8,6 +7,7 @@ public class MenuScript : MonoBehaviour
     public GameObject panelMenu;
     public GameObject panelQuests;
     public GameObject panelShop; // Новая панель магазина
+    [SerializeField] private LevelSelectUI levelSelect;
 
     private void Start()
     {
@@ -15,11 +15,15 @@ public class MenuScript : MonoBehaviour
         panelSettings.SetActive(false);
         if (panelQuests != null) panelQuests.SetActive(false);
         if (panelShop != null) panelShop.SetActive(false);
+        if (levelSelect != null) levelSelect.OpenIfRequested();
     }
 
     public void Play()
     {
-        SceneManager.LoadScene("Game");
+        if (levelSelect != null)
+            levelSelect.Open();
+        else
+            Debug.LogError("[MenuScript] Не назначен LevelSelectUI.", this);
     }
 
     // --- Настройки ---
