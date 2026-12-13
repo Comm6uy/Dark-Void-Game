@@ -34,6 +34,7 @@ public class GameManager : MonoBehaviour
     public float CurrentTime { get; private set; }
     public float WarningThreshold => timerConfig != null ? timerConfig.warningThreshold : 30f;
     public bool IsTimerPaused { get; set; } = false;
+    public bool IsPaused { get; private set; } = false;
     public bool IsLastHopeActive { get; private set; } = false;
     
     public bool HasLevelKey { get; private set; } = false;
@@ -92,6 +93,19 @@ public class GameManager : MonoBehaviour
 
             OnTimerChanged?.Invoke(CurrentTime, CurrentTime <= WarningThreshold);
         }
+    }
+
+    /// <summary>
+    /// Пауза по чтению записки: останавливает и таймер, и все скрипты на Time.deltaTime
+    /// (батарея фонарика, спавн, враги и их таймеры).
+    /// </summary>
+    public void SetPaused(bool paused)
+    {
+        if (isGameOver || isLevelCompleted) return;
+
+        IsPaused = paused;
+        IsTimerPaused = paused;
+        Time.timeScale = paused ? 0f : 1f;
     }
 
     private float GetInitialLevelTime()

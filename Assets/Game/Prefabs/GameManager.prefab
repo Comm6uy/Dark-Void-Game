@@ -9,9 +9,13 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5511026286288800723}
-  - component: {fileID: 1755688390278927399}
+  - component: {fileID: 4000000000000000001}
+  - component: {fileID: 4000000000000000002}
+  - component: {fileID: 4000000000000000003}
+  - component: {fileID: 4000000000000000004}
+  - component: {fileID: 4000000000000000005}
   m_Layer: 0
-  m_Name: LevelLootManager
+  m_Name: LevelSpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32,7 +36,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 772369738343641843}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1755688390278927399
+--- !u!114 &4000000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,13 +45,65 @@ MonoBehaviour:
   m_GameObject: {fileID: 4726216740813679550}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a986f7a0ad124047ae5267649ed735c3, type: 3}
+  m_Script: {fileID: 11500000, guid: d0928183d60041b58676c6ba7a082e07, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelLootManager
+  m_EditorClassIdentifier: Assembly-CSharp::ChestSpawner
   chestPrefab: {fileID: 6483420500374034410, guid: a03b29f9b0a74ba419413428ab74c31f, type: 3}
   minChestsPerLevel: 2
   maxChestsPerLevel: 0
-  guaranteeKeyInOneChest: 1
+--- !u!114 &4000000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726216740813679550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 935603c12c0c4dee8a63bbe72c8b2e4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeySpawner
+  keyPrefab: {fileID: 2000000000000000001, guid: 902f05473d26461e919725a17e9aa791, type: 3}
+--- !u!114 &4000000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726216740813679550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47cc69a3d02f4208bc0bfbdcb6421c45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoteSpawner
+  notePrefab: {fileID: 3000000000000000001, guid: b9a622aa3e77471aa4debad9844d7ed3, type: 3}
+--- !u!114 &4000000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726216740813679550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09ddd16f897f4ab3829440c5efb98c47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelSpawner
+  rebuildNavMeshAfterSpawn: 1
+--- !u!114 &4000000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726216740813679550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 834b53e4b0b14b548b6d8425afbd19b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoteReader
+  closeKey: 19
+  sortingOrder: 100
 --- !u!1 &6296207212896300134
 GameObject:
   m_ObjectHideFlags: 0

@@ -154,7 +154,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LootChest
   hintText: "[E] \u041E\u0442\u043A\u0440\u044B\u0442\u044C"
-  minCoins: 10
+  minCoins: 25
   maxCoins: 50
   spriteRenderer: {fileID: 0}
   openedSprite: {fileID: 0}

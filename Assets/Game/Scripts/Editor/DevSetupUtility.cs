@@ -19,6 +19,8 @@ public static class DevSetupUtility
     private const string ShadowPrefab = "Assets/Game/Prefabs/ShadowEnemy.prefab";
     private const string ChestPrefab = "Assets/Game/Prefabs/LootChest.prefab";
     private const string DoorPrefab = "Assets/Game/Prefabs/Door.prefab";
+    private const string KeyPrefab = "Assets/Game/Prefabs/LevelKey.prefab";
+    private const string NotePrefab = "Assets/Game/Prefabs/Note.prefab";
     private const string BoosterFolder = "Assets/Game/Resources/Boosters";
 
     private static readonly Dictionary<string, string> SpritePaths = new Dictionary<string, string>
@@ -100,6 +102,8 @@ public static class DevSetupUtility
         CheckPrefab(ShadowPrefab, typeof(ShadowEnemy), typeof(LightDetector), typeof(NavMeshAgent));
         CheckPrefab(GameManagerPrefab, typeof(GameManager), typeof(BoosterManager));
         CheckPrefab(DoorPrefab, typeof(DoorInteractable), typeof(Collider2D), typeof(NavMeshModifier));
+        CheckPrefab(KeyPrefab, typeof(LevelKey), typeof(Collider2D));
+        CheckPrefab(NotePrefab, typeof(NoteInteractable), typeof(Collider2D));
 
         GameObject chest = AssetDatabase.LoadAssetAtPath<GameObject>(ChestPrefab);
         NavMeshModifier chestModifier = chest != null ? chest.GetComponent<NavMeshModifier>() : null;

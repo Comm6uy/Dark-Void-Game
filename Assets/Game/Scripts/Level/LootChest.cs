@@ -7,7 +7,7 @@ public class LootChest : MonoBehaviour, IInteractable
     [SerializeField] private string hintText = "[E] Открыть";
 
     [Header("Монеты")]
-    [SerializeField] private int minCoins = 15;
+    [SerializeField] private int minCoins = 25;
     [SerializeField] private int maxCoins = 50;
 
     [Header("Визуал открытия")]
@@ -15,21 +15,12 @@ public class LootChest : MonoBehaviour, IInteractable
     [SerializeField] private Sprite openedSprite;
     [SerializeField] private Color openedTint = new Color(0.55f, 0.55f, 0.55f, 1f);
 
-    // Бустеры больше не выпадают из сундуков — покупаются только в магазине.
-    private bool containsKey;
     private bool isOpened;
-
-    public bool ContainsKey => containsKey;
 
     private void Awake()
     {
         if (spriteRenderer == null)
             spriteRenderer = GetComponent<SpriteRenderer>();
-    }
-
-    public void SetContainsKey(bool hasKey)
-    {
-        containsKey = hasKey;
     }
 
     // --- IInteractable ---
@@ -42,14 +33,10 @@ public class LootChest : MonoBehaviour, IInteractable
         OpenChest();
     }
 
-    private void OpenChest()
+    protected virtual void OpenChest()
     {
         isOpened = true;
-
-        if (containsKey)
-            GiveKey();
-        else
-            GiveCoins();
+        GiveCoins();
 
         if (spriteRenderer != null)
         {
@@ -59,16 +46,11 @@ public class LootChest : MonoBehaviour, IInteractable
                 spriteRenderer.color = openedTint;
         }
 
-        GetComponent<Collider2D>().enabled = false;
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
     }
 
-    private void GiveKey()
-    {
-        GameManager.Instance?.CollectKey();
-        Debug.Log("[LootChest] Из сундука выпал КЛЮЧ от выхода!");
-    }
-
-    private void GiveCoins()
+    protected virtual void GiveCoins()
     {
         int baseCoins = Random.Range(minCoins, maxCoins + 1);
 
