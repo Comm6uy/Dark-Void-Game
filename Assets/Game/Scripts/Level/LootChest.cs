@@ -15,7 +15,9 @@ public class LootChest : MonoBehaviour, IInteractable
     [SerializeField] private Sprite openedSprite;
     [SerializeField] private Color openedTint = new Color(0.55f, 0.55f, 0.55f, 1f);
 
-    private bool isOpened;
+    protected bool isOpened;
+
+    public bool IsOpened => isOpened;
 
     private void Awake()
     {
@@ -24,10 +26,10 @@ public class LootChest : MonoBehaviour, IInteractable
     }
 
     // --- IInteractable ---
-    public string GetHintText() => hintText;
-    public bool CanInteract() => !isOpened;
+    public virtual string GetHintText() => hintText;
+    public virtual bool CanInteract() => !isOpened;
 
-    public void Interact(GameObject interactor)
+    public virtual void Interact(GameObject interactor)
     {
         if (isOpened) return;
         OpenChest();

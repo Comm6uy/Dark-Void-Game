@@ -50,6 +50,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChestSpawner
   chestPrefab: {fileID: 6483420500374034410, guid: a03b29f9b0a74ba419413428ab74c31f, type: 3}
+  goldChestChance: 0.1
+  goldChestPrefab: {fileID: 5459659137321300284, guid: 701b849a54ae46d287a9a2390ad569d2, type: 3}
   minChestsPerLevel: 2
   maxChestsPerLevel: 0
 --- !u!114 &4000000000000000002

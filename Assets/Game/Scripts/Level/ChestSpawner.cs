@@ -7,8 +7,14 @@ using UnityEngine;
 /// </summary>
 public class ChestSpawner : MonoBehaviour, IItemSpawn
 {
-    [Header("Префаб сундука")]
+    [Header("Префабы сундуков")]
     [SerializeField] private LootChest chestPrefab;
+
+    [Tooltip("Шанс появиться ЗАМЕСТО обычного сундука")]
+    [Range(0f, 1f)]
+    [SerializeField] private float goldChestChance = 0.1f;
+
+    [SerializeField] private GoldChest goldChestPrefab;
 
     [Header("Баланс спавна")]
     [Tooltip("Минимальное число сундуков на уровне")]
@@ -76,12 +82,16 @@ public class ChestSpawner : MonoBehaviour, IItemSpawn
         }
 
         spawnedChests.Clear();
+        int goldenCount = 0;
         foreach (var point in selected)
         {
-            LootChest chest = Instantiate(chestPrefab, point.transform.position, Quaternion.identity);
+            bool spawnGold = goldChestPrefab != null && Random.value <= goldChestChance;
+            LootChest prefab = spawnGold ? goldChestPrefab : chestPrefab;
+            LootChest chest = Instantiate(prefab, point.transform.position, Quaternion.identity);
             spawnedChests.Add(chest);
+            if (spawnGold) goldenCount++;
         }
 
-        Debug.Log($"[ChestSpawner] Заспавнено сундуков: {spawnedChests.Count}.");
+        Debug.Log($"[ChestSpawner] Заспавнено сундуков: {spawnedChests.Count} (золотых: {goldenCount}).");
     }
 }

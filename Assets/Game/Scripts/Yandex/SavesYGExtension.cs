@@ -16,6 +16,9 @@ namespace YG
         public int deathsCount = 0;
         public int crystalsCollected = 0;
 
+        // Золотые ключи (пока только числовое значение: выдача за квесты/достижения позже)
+        public int goldenKeys = 0;
+
         // Из DailyRewardManager
         public string lastDailyRewardDate = "";
 

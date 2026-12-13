@@ -41,6 +41,10 @@ public class GameManager : MonoBehaviour
     public event Action OnKeyCollected;
     public event Action OnKeyConsumed;
 
+    /// <summary>Золотые ключи хранятся в облачном сейве и не сгорают при смерти.</summary>
+    public int GoldenKeys => YG2.saves != null ? YG2.saves.goldenKeys : 0;
+    public event Action OnGoldenKeysChanged;
+
     // События для UI, фонарика, спавнера монстров и звуков
     public event Action<float, bool> OnTimerChanged; // (оставшееся время, режим тревоги)
     public event Action<float> OnTimeAdded;          // (сколько секунд добавлено бустером)
@@ -142,6 +146,27 @@ public class GameManager : MonoBehaviour
         HasLevelKey = true;
         OnKeyCollected?.Invoke();
         Debug.Log("[GameManager] Игрок подобрал ключ от выхода!");
+    }
+
+    public void AddGoldenKeys(int amount)
+    {
+        if (amount <= 0 || YG2.saves == null) return;
+
+        YG2.saves.goldenKeys += amount;
+        YG2.SaveProgress();
+        OnGoldenKeysChanged?.Invoke();
+        Debug.Log($"[GameManager] Золотых ключей добавлено: {amount}. Всего: {GoldenKeys}");
+    }
+
+    public bool TrySpendGoldenKey()
+    {
+        if (GoldenKeys <= 0 || YG2.saves == null) return false;
+
+        YG2.saves.goldenKeys--;
+        YG2.SaveProgress();
+        OnGoldenKeysChanged?.Invoke();
+        Debug.Log($"[GameManager] Золотой ключ использован. Осталось: {GoldenKeys}");
+        return true;
     }
 
     /// <summary>Ключ тратится при открытии двери выхода.</summary>
