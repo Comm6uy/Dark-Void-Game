@@ -70,6 +70,9 @@ public class BaseFlashlight : MonoBehaviour
     /// <summary>Для LightDetector: защиты нет, когда основной свет выключен.</summary>
     public bool IsOn => CurrentState == FlashlightState.On || CurrentState == FlashlightState.Blinking;
 
+    /// <summary>Основной конус — используется спавнером врагов, чтобы не спавнить в луче.</summary>
+    public Light2D MainLight => mainLight;
+
     /// <summary>Оставшийся заряд в секундах (для UI и отладки).</summary>
     public float Energy => energy;
     public float EnergyCapacity => Mathf.Max(0.01f, activeDuration);

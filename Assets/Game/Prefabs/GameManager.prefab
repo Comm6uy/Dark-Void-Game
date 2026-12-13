@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4000000000000000003}
   - component: {fileID: 4000000000000000004}
   - component: {fileID: 4000000000000000005}
+  - component: {fileID: 4000000000000000006}
   m_Layer: 0
   m_Name: LevelSpawner
   m_TagString: Untagged
@@ -171,3 +172,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoosterManager
   activateOnLevelStart: 1
+--- !u!114 &4000000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726216740813679550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97c94a5424c14c998c9a5c8a92dd6e36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
+  enemyPrefabs:
+  - {fileID: 2047951356511849159, guid: 44ae70807d065574eb0592e9d9ca8499, type: 3}
+  - {fileID: 4697980073813667971, guid: 08c70b97825ffe04a9ec5c27d96c55cc, type: 3}
+  - {fileID: 7531805935532644372, guid: 0d77ed32b5dbe6a479b4bc6841b26893, type: 3}
+  spawnInterval: 8
+  maxAliveEnemies: 3
+  minDistanceToPlayer: 7
+  viewportMargin: 0.08
+  navMeshSampleRadius: 2
