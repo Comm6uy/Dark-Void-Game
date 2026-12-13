@@ -40,6 +40,7 @@ public class LevelKeyUI : MonoBehaviour
         if (GameManager.Instance != null)
         {
             GameManager.Instance.OnKeyCollected += HandleKeyCollected;
+            GameManager.Instance.OnKeyConsumed += HandleKeyConsumed;
             ApplyState(GameManager.Instance.HasLevelKey, animate: false);
         }
         else
@@ -52,6 +53,7 @@ public class LevelKeyUI : MonoBehaviour
     {
         if (GameManager.Instance != null)
             GameManager.Instance.OnKeyCollected -= HandleKeyCollected;
+            GameManager.Instance.OnKeyConsumed -= HandleKeyConsumed;
     }
 
     void Update()
@@ -69,6 +71,11 @@ public class LevelKeyUI : MonoBehaviour
     private void HandleKeyCollected()
     {
         ApplyState(true, animate: true);
+    }
+
+    private void HandleKeyConsumed()
+    {
+        ApplyState(false, animate: false);
     }
 
     private void ApplyState(bool hasKey, bool animate)

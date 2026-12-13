@@ -2339,11 +2339,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 468081142}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3975181feeec7d448b3d0b8839fea54, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e281cd9f09040ec8637a0cf8dace319, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorTeleport
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isExit: 1
   destination: {fileID: 1477577221}
   hintText: "[E] \u0412\u044B\u0439\u0442\u0438"
+  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D \u043A\u043B\u044E\u0447)"
+  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
+  overrideLevelId: 1
 --- !u!61 &468081145
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -3529,11 +3533,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 731643695}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3975181feeec7d448b3d0b8839fea54, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e281cd9f09040ec8637a0cf8dace319, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorTeleport
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isExit: 0
   destination: {fileID: 1669038092}
   hintText: "[E] \u0412\u043E\u0439\u0442\u0438"
+  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D \u043A\u043B\u044E\u0447)"
+  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
+  overrideLevelId: -1
 --- !u!61 &731643698
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -15356,11 +15364,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 1193843413}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3975181feeec7d448b3d0b8839fea54, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e281cd9f09040ec8637a0cf8dace319, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorTeleport
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isExit: 0
   destination: {fileID: 1727270915}
   hintText: "[E] \u0412\u043E\u0439\u0442\u0438"
+  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D \u043A\u043B\u044E\u0447)"
+  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
+  overrideLevelId: -1
 --- !u!61 &1193843416
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -15828,11 +15840,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 1331471648}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3975181feeec7d448b3d0b8839fea54, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e281cd9f09040ec8637a0cf8dace319, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorTeleport
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isExit: 0
   destination: {fileID: 1238542159}
   hintText: "[E] \u0412\u044B\u0439\u0442\u0438"
+  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D \u043A\u043B\u044E\u0447)"
+  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
+  overrideLevelId: -1
 --- !u!61 &1331471651
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16157,11 +16173,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 1549003406}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3975181feeec7d448b3d0b8839fea54, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e281cd9f09040ec8637a0cf8dace319, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorTeleport
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isExit: 0
   destination: {fileID: 1501083507}
   hintText: "[E] \u0412\u044B\u0439\u0442\u0438"
+  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D \u043A\u043B\u044E\u0447)"
+  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
+  overrideLevelId: -1
 --- !u!61 &1549003409
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16483,7 +16503,6 @@ GameObject:
   - component: {fileID: 1756776937}
   - component: {fileID: 1756776936}
   - component: {fileID: 1756776935}
-  - component: {fileID: 1756776941}
   m_Layer: 7
   m_Name: Doors
   m_TagString: Untagged
@@ -17334,22 +17353,6 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
---- !u!114 &1756776941
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1756776933}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed6b72a026c740949c28f51c44e55248, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ExitDoor
-  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D
-    \u043A\u043B\u044E\u0447)"
-  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
-  overrideLevelId: 1
 --- !u!1 &1770954690
 GameObject:
   m_ObjectHideFlags: 0
@@ -24878,11 +24881,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 1892003335}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3975181feeec7d448b3d0b8839fea54, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e281cd9f09040ec8637a0cf8dace319, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorTeleport
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isExit: 0
   destination: {fileID: 1775652983}
   hintText: "[E] \u0412\u043E\u0439\u0442\u0438"
+  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D \u043A\u043B\u044E\u0447)"
+  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
+  overrideLevelId: -1
 --- !u!61 &1892003338
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -24971,11 +24978,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 1936924589}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3975181feeec7d448b3d0b8839fea54, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e281cd9f09040ec8637a0cf8dace319, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorTeleport
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isExit: 0
   destination: {fileID: 640664880}
   hintText: "[E] \u0412\u044B\u0439\u0442\u0438"
+  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D \u043A\u043B\u044E\u0447)"
+  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
+  overrideLevelId: -1
 --- !u!61 &1936924592
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -32086,11 +32097,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 2040281223}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3975181feeec7d448b3d0b8839fea54, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e281cd9f09040ec8637a0cf8dace319, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorTeleport
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isExit: 0
   destination: {fileID: 1697986009}
   hintText: "[E] \u0412\u043E\u0439\u0442\u0438"
+  lockedHintText: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E (\u043D\u0443\u0436\u0435\u043D \u043A\u043B\u044E\u0447)"
+  unlockedHintText: "[E] \u0412\u044B\u0439\u0442\u0438 \u0441 \u0443\u0440\u043E\u0432\u043D\u044F"
+  overrideLevelId: -1
 --- !u!61 &2040281226
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -38,6 +38,7 @@ public class GameManager : MonoBehaviour
     
     public bool HasLevelKey { get; private set; } = false;
     public event Action OnKeyCollected;
+    public event Action OnKeyConsumed;
 
     // События для UI, фонарика, спавнера монстров и звуков
     public event Action<float, bool> OnTimerChanged; // (оставшееся время, режим тревоги)
@@ -127,6 +128,17 @@ public class GameManager : MonoBehaviour
         HasLevelKey = true;
         OnKeyCollected?.Invoke();
         Debug.Log("[GameManager] Игрок подобрал ключ от выхода!");
+    }
+
+    /// <summary>Ключ тратится при открытии двери выхода.</summary>
+    public bool ConsumeLevelKey()
+    {
+        if (!HasLevelKey) return false;
+
+        HasLevelKey = false;
+        OnKeyConsumed?.Invoke();
+        Debug.Log("[GameManager] Ключ использован и удалён из инвентаря.");
+        return true;
     }
 
     public void CompleteLevel(int levelId = -1)
