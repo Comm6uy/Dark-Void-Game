@@ -3,9 +3,10 @@
     "enemiesRepelled": 34,
     "enemiesKilled": 7,
     "levelsCompleted": 1,
-    "coinsCollected": 41,
+    "coinsCollected": 186,
     "deathsCount": 7,
     "crystalsCollected": 0,
+    "goldenKeys": 0,
     "lastDailyRewardDate": "2026-11-19",
     "claimedAchievementIds": [],
     "claimedQuestIds": [],
@@ -34,5 +35,5 @@
         false,
         false
     ],
-    "idSave": 141
+    "idSave": 156
 }
