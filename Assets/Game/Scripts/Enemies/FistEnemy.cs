@@ -4,8 +4,8 @@ using UnityEngine;
 /// <summary>
 /// Кулак бродит за игроком. Урон наносится только после непрерывного
 /// воздействия света MainFlashlightLight в течение damageExposureTime.
-/// После урона закрывает глаз на случайные 4-10 секунд и переходит во вторую
-/// фазу, когда игрок убирает свет ИЛИ когда оглушение заканчивается.
+/// После урона закрывает глаз и ждёт, пока игрок уберёт свет; только после этого
+/// начинается отсчёт 4-10 секунд стояния, затем кулак переходит во вторую фазу.
 /// </summary>
 public class FistEnemy : BaseEnemy
 {
@@ -54,13 +54,14 @@ public class FistEnemy : BaseEnemy
 
     private float lightExposure;
     private bool pendingEnrage;
+    private bool awaitingLightRelease; // после урона ждём, пока игрок уберёт свет
     private float stunTimer;
     private float enrageGraceTimer;
     private float shakeTimer;
 
     public bool IsCoveringEye => isCoveringEye;
     public bool IsEnraged => state == FistState.Enraged;
-    public bool IsInvulnerable => stunTimer > 0f || enrageGraceTimer > 0f;
+    public bool IsInvulnerable => awaitingLightRelease || stunTimer > 0f || enrageGraceTimer > 0f;
     public int CurrentHealth => currentHealth;
 
     protected override void Awake()
@@ -101,7 +102,8 @@ public class FistEnemy : BaseEnemy
         base.Update();
         if (isDead || IsFrozenByRoom) return;
 
-        // Оглушение после получения урона. Красного подсвечивания больше нет.
+        // Стояние 4-10 секунд начинается только после того, как свет убран.
+        // Красного подсвечивания больше нет.
         if (stunTimer > 0f)
         {
             stunTimer -= Time.deltaTime;
@@ -110,7 +112,6 @@ public class FistEnemy : BaseEnemy
                 stunTimer = 0f;
                 lightExposure = 0f;
 
-                // "Или кулак пережидает" — переходим во вторую фазу сами.
                 if (pendingEnrage)
                 {
                     pendingEnrage = false;
@@ -163,7 +164,9 @@ public class FistEnemy : BaseEnemy
                     lightExposure = 0f;
                     if (isDead) return;
 
-                    stunTimer = Random.Range(minStunDuration, maxStunDuration);
+                    // Пока свет направлен — просто закрывает глаз и ждёт.
+                    awaitingLightRelease = true;
+                    stunTimer = 0f;
                     shakeTimer = shakeDuration;
                     GameEvents.EnemyRepelled();
                     SetAnimTrigger("OnHit");
@@ -179,8 +182,13 @@ public class FistEnemy : BaseEnemy
 
             if (pendingEnrage)
             {
-                pendingEnrage = false;
-                EnterEnraged();
+                if (awaitingLightRelease)
+                {
+                    // Свет ушёл — запускаем отсчёт 4-10 секунд стояния.
+                    awaitingLightRelease = false;
+                    stunTimer = Random.Range(minStunDuration, maxStunDuration);
+                }
+                // Иначе таймер уже идёт — продолжаем стоять.
             }
             else
             {
@@ -204,9 +212,12 @@ public class FistEnemy : BaseEnemy
 
         state = FistState.Enraged;
         stunTimer = 0f;
+        awaitingLightRelease = false;
         enrageGraceTimer = enrageGraceTime;
         lightExposure = 0f;
+        isCoveringEye = false;
         SetAgentSpeed(enragedSpeed);
+        SetAgentStopped(false);
 
         if (spriteRenderer != null && rageSprite != null)
             spriteRenderer.sprite = rageSprite;

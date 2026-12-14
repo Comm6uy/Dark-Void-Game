@@ -85,8 +85,15 @@ public class BaseFlashlight : MonoBehaviour
         set
         {
             isUnlimitedEnergyActive = value;
-            if (isUnlimitedEnergyActive && !isForcedOff && !IsOn && energy > 0f)
-                EnterOn(instant: false);
+            if (isUnlimitedEnergyActive)
+            {
+                // Бустер безлимитной энергии разрешает включение даже после разряда.
+                requiresFullRecharge = false;
+                if (!isForcedOff && !IsOn && energy <= 0f)
+                    energy = Mathf.Max(energy, 0.01f);
+                if (!isForcedOff && !IsOn)
+                    EnterOn(instant: false);
+            }
         }
     }
 
@@ -99,6 +106,7 @@ public class BaseFlashlight : MonoBehaviour
     protected float defaultAuraIntensity = 0.5f;
 
     private bool isForcedOff;                // принудительное выключение (00:00)
+    private bool requiresFullRecharge;       // после полного разряда можно включить только полностью заряженным
     private float auraCooldownBlend = 0f;    // 0 = включён, 1 = выключен
 
     protected virtual void Awake()
@@ -137,6 +145,7 @@ public class BaseFlashlight : MonoBehaviour
         {
             // Выключаем только основной конус. Сумеречное зрение и аура остаются.
             isForcedOff = true;
+            requiresFullRecharge = true;
             EnterOff(instant: false);
         }
     }
@@ -175,6 +184,13 @@ public class BaseFlashlight : MonoBehaviour
             return;
         }
 
+        if (requiresFullRecharge && energy < EnergyCapacity - 0.001f && !isUnlimitedEnergyActive)
+        {
+            // Полностью разряжен — ждём полного восстановления заряда.
+            OnEmptyTriggered();
+            return;
+        }
+
         EnterOn(instant: false);
     }
 
@@ -186,6 +202,7 @@ public class BaseFlashlight : MonoBehaviour
         if (energy <= 0f)
         {
             energy = 0f;
+            requiresFullRecharge = true;
             EnterOff(instant: false);
             return;
         }
@@ -224,6 +241,7 @@ public class BaseFlashlight : MonoBehaviour
         if (energy >= EnergyCapacity)
         {
             stateTimer = 0f;
+            requiresFullRecharge = false;
             OnChargeChanged?.Invoke(1f, false);
             return;
         }

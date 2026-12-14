@@ -186,8 +186,35 @@ public abstract class BaseEnemy : MonoBehaviour
 
     protected virtual void OnTriggerEnter2D(Collider2D other)
     {
-        if (isDead) return;
-        if (other.CompareTag(playerTag))
+        if (isDead || !other.CompareTag(playerTag)) return;
+
+        PlayerHealth health = PlayerHealth.Instance;
+        if (health == null)
+        {
+            // На всякий случай: если компонент хп не назначен, сохраняем старое поведение.
             GameManager.Instance?.GameOver();
+            return;
+        }
+
+        if (health.TakeDamage(1, gameObject))
+        {
+            // Урон наносится один раз: враг, который коснулся игрока, удаляется.
+            RemoveAfterHit();
+        }
+    }
+
+    /// <summary>Удалить врага после контакта с игроком, без зачёта в убийства.</summary>
+    public void RemoveAfterHit()
+    {
+        if (isDead) return;
+
+        isDead = true;
+        SetAgentStopped(true);
+        if (agent != null) agent.enabled = false;
+
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+
+        Destroy(gameObject);
     }
 }
