@@ -11,12 +11,16 @@ public class FlashlightFollow : MonoBehaviour
     [SerializeField] private bool smoothRotation = true;
 
     private Camera mainCamera;
+    private PlayerMovement playerMovement;
 
     void Start()
     {
         mainCamera = Camera.main;
         if (flashlightPivot == null)
             flashlightPivot = transform;
+
+        playerMovement = GetComponentInParent<PlayerMovement>();
+        UpdatePlayerFacing();
     }
 
     void Update()
@@ -52,5 +56,14 @@ public class FlashlightFollow : MonoBehaviour
         {
             flashlightPivot.rotation = targetRotation;
         }
+
+        UpdatePlayerFacing();
+    }
+
+    private void UpdatePlayerFacing()
+    {
+        // Берём фактическое направление после сглаживания, даже при выключенном свете.
+        if (playerMovement != null)
+            playerMovement.SetFacingDirection(flashlightPivot.up);
     }
 }

@@ -17,9 +17,12 @@ public class LevelCoinsUI : MonoBehaviour
 
     [Header("Настройки отображения")]
     [Min(0f)]
-    [SerializeField] private float earningsHoldDuration = 2.5f;
+    [SerializeField] private float earningsHoldDuration = 1.5f;
     [Min(0.01f)]
     [SerializeField] private float earningsFadeDuration = 0.5f;
+    [Tooltip("Высота смахивания +N M вверх в единицах UI.")]
+    [Min(0f)]
+    [SerializeField] private float earningsRiseDistance = 40f;
     [Tooltip("Общий баланс исчезает на столько секунд позже заработка попытки.")]
     [Min(0f)]
     [SerializeField] private float balanceExtraDuration = 2.5f;
@@ -30,6 +33,16 @@ public class LevelCoinsUI : MonoBehaviour
     private float earningsElapsed;
     private bool earningsVisible;
     private bool balanceVisible;
+    private Vector4 runEarningsMargin;
+    private Vector4 plusSignMargin;
+
+    private void Awake()
+    {
+        if (runEarningsText != null)
+            runEarningsMargin = runEarningsText.margin;
+        if (plusSignText != null)
+            plusSignMargin = plusSignText.margin;
+    }
 
     private void OnEnable()
     {
@@ -58,7 +71,11 @@ public class LevelCoinsUI : MonoBehaviour
         float fadeProgress = Mathf.Clamp01(
             (earningsElapsed - earningsHoldDuration) / Mathf.Max(0.01f, earningsFadeDuration));
         if (earningsVisible)
-            SetEarningsOpacity(1f - Mathf.SmoothStep(0f, 1f, fadeProgress));
+        {
+            float easedProgress = Mathf.SmoothStep(0f, 1f, fadeProgress);
+            SetEarningsOpacity(1f - easedProgress);
+            SetEarningsOffset(earningsRiseDistance * easedProgress);
+        }
 
         if (fadeProgress >= 1f)
             HideEarnings();
@@ -82,6 +99,7 @@ public class LevelCoinsUI : MonoBehaviour
             earningsElapsed = 0f;
             earningsVisible = true;
             balanceVisible = true;
+            SetEarningsOffset(0f);
             SetEarningsOpacity(1f);
             SetBalanceOpacity(1f);
         }
@@ -109,6 +127,23 @@ public class LevelCoinsUI : MonoBehaviour
     {
         earningsVisible = false;
         SetEarningsOpacity(0f);
+        SetEarningsOffset(0f);
+    }
+
+    private void SetEarningsOffset(float offset)
+    {
+        // LayoutGroup управляет RectTransform. Сдвигаем только текст через поля TMP,
+        // сохраняя их сумму и размер слота, чтобы соседние элементы не двигались.
+        SetTextOffset(runEarningsText, runEarningsMargin, offset);
+        SetTextOffset(plusSignText, plusSignMargin, offset);
+    }
+
+    private static void SetTextOffset(TMP_Text text, Vector4 initialMargin, float offset)
+    {
+        if (text == null) return;
+        initialMargin.y -= offset;
+        initialMargin.w += offset;
+        text.margin = initialMargin;
     }
 
     private void HideBalance()

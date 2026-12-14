@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6edb21d4ff64452a806619f95c77a103, type: 3}
+  m_Name: ClassicFlashlightVisual
+  m_EditorClassIdentifier: Assembly-CSharp::FlashlightVisualDefinition
+  visualId: flashlight_visual.classic.default
+  compatibleType: {fileID: 11400000, guid: 6edb21d4ff64452a806619f95c77a303, type: 2}
+  frontSprite: {fileID: 1531168168315988609, guid: ddb5dc05b94aa1447ba94bf18d58efe7, type: 3}
+  sideSprite: {fileID: -5420810041716901365, guid: ddb5dc05b94aa1447ba94bf18d58efe7, type: 3}
+  backSprite: {fileID: 0}
+  hideWhenLookingUp: 1
+  frontOffset: {x: 0.25, y: 0.36}
+  sideOffset: {x: 0.29, y: 0.4}
+  backOffset: {x: 0, y: 0}
+  localScale: 4.1666665
+  sortingOrderOffset: 1
+  backSortingOrderOffset: -1

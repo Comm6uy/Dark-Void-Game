@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6edb21d4ff64452a806619f95c77a101, type: 3}
+  m_Name: OfficeCharacter
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterSkinDefinition
+  skinId: character.office
+  down:
+    idle: {fileID: 7400000, guid: 6edb21d4ff64452a806619f95c77a201, type: 2}
+    walk: {fileID: 7400000, guid: 6edb21d4ff64452a806619f95c77a202, type: 2}
+    frames:
+    - {fileID: 4709322299102667466, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: -7168731554177039748, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: -2900334816052834999, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: 5161952707402339584, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+  up:
+    idle: {fileID: 7400000, guid: 6edb21d4ff64452a806619f95c77a203, type: 2}
+    walk: {fileID: 7400000, guid: 6edb21d4ff64452a806619f95c77a204, type: 2}
+    frames:
+    - {fileID: -572081769658647448, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: -2753253313914006696, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: 8486321605557672341, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: -8021817359419759491, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+  left:
+    idle: {fileID: 7400000, guid: 6edb21d4ff64452a806619f95c77a205, type: 2}
+    walk: {fileID: 7400000, guid: 6edb21d4ff64452a806619f95c77a206, type: 2}
+    frames:
+    - {fileID: -797029078847644566, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: -3114539527616868649, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: -7224684733521911677, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: 6806112587051163917, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+  right:
+    idle: {fileID: 7400000, guid: 6edb21d4ff64452a806619f95c77a207, type: 2}
+    walk: {fileID: 7400000, guid: 6edb21d4ff64452a806619f95c77a208, type: 2}
+    frames:
+    - {fileID: -5748789699481657841, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: -761519536239504253, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: 2194754187368448552, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    - {fileID: -4654598189642012562, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+  visualScale: 0.85
+  frontHandCorrection: {x: 0, y: 0}
+  sideHandCorrection: {x: 0, y: 0}
+  backHandCorrection: {x: 0, y: 0}
+  heldScaleMultiplier: 1

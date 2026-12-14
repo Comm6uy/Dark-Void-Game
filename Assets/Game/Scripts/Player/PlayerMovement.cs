@@ -9,10 +9,11 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
     private Vector2 moveInput;
 
-    void Start()
+    void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        animator = GetComponent<Animator>();
+        // Animator находится на визуальной части; физика остаётся на корне.
+        animator = GetComponentInChildren<Animator>();
     }
 
     void FixedUpdate()
@@ -20,19 +21,26 @@ public class PlayerMovement : MonoBehaviour
         rb.linearVelocity = moveInput * moveSpeed;
     }
 
+    void Update()
+    {
+        // Ходьба зависит от реального движения, а не от направления взгляда.
+        animator.SetBool("isWalking", rb.linearVelocity.sqrMagnitude > 0.0001f);
+    }
+
     public void Move(InputAction.CallbackContext context)
     {
-        animator.SetBool("isWalking", true);
-
-        if (context.canceled)
-        {
-            animator.SetBool("isWalking", false);
-            animator.SetFloat("LastInputX", moveInput.x);
-            animator.SetFloat("LastInputY", moveInput.y);
-        }
-
         moveInput = context.ReadValue<Vector2>();
-        animator.SetFloat("InputX", moveInput.x);
-        animator.SetFloat("InputY", moveInput.y);
+    }
+
+    public void SetFacingDirection(Vector2 direction)
+    {
+        if (direction.sqrMagnitude < 0.001f) return;
+
+        direction.Normalize();
+        animator.SetFloat("InputX", direction.x);
+        animator.SetFloat("InputY", direction.y);
+        // Idle тоже обновляется при наведении стоя и сохраняет последний взгляд.
+        animator.SetFloat("LastInputX", direction.x);
+        animator.SetFloat("LastInputY", direction.y);
     }
 }
