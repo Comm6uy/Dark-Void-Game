@@ -102,10 +102,10 @@ public class EnemySpawner : MonoBehaviour
 
         for (int attempt = 0; attempt < zones.Length; attempt++)
         {
-            EnemySpawnZone zone = zones[Random.Range(0, zones.Length)];
+            EnemySpawnZone zone = zones[UnityEngine.Random.Range(0, zones.Length)];
             if (!IsSafe(zone)) continue;
 
-            EnemySpawnEntry chosen = available[Random.Range(0, available.Count)];
+            EnemySpawnEntry chosen = available[UnityEngine.Random.Range(0, available.Count)];
             SpawnAt(zone, chosen);
             return;
         }
@@ -162,7 +162,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void SpawnAt(EnemySpawnZone zone, EnemySpawnEntry entry)
     {
-        Vector3 point = zone.transform.position + (Vector3)(Random.insideUnitCircle * zone.SpawnRadius);
+        Vector3 point = zone.transform.position + (Vector3)(UnityEngine.Random.insideUnitCircle * zone.SpawnRadius);
 
         if (NavMesh.SamplePosition(point, out NavMeshHit hit, navMeshSampleRadius, NavMesh.AllAreas))
             point = hit.position;
