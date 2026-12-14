@@ -99,7 +99,7 @@ public class FistEnemy : BaseEnemy
     protected override void Update()
     {
         base.Update();
-        if (isDead) return;
+        if (isDead || IsFrozenByRoom) return;
 
         // Оглушение после получения урона. Красного подсвечивания больше нет.
         if (stunTimer > 0f)

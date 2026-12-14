@@ -34,7 +34,7 @@ public class ShadowEnemy : BaseEnemy
     protected override void Update()
     {
         base.Update();
-        if (isDead) return;
+        if (isDead || IsFrozenByRoom) return;
 
         if (isDisappearing)
         {

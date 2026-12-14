@@ -186,10 +186,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 97c94a5424c14c998c9a5c8a92dd6e36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  enemyPrefabs:
-  - {fileID: 2047951356511849159, guid: 44ae70807d065574eb0592e9d9ca8499, type: 3}
-  - {fileID: 4697980073813667971, guid: 08c70b97825ffe04a9ec5c27d96c55cc, type: 3}
-  - {fileID: 7531805935532644372, guid: 0d77ed32b5dbe6a479b4bc6841b26893, type: 3}
+  enemies:
+  - prefab: {fileID: 2047951356511849159, guid: 44ae70807d065574eb0592e9d9ca8499, type: 3}
+    maxAlive: 1
+  - prefab: {fileID: 4697980073813667971, guid: 08c70b97825ffe04a9ec5c27d96c55cc, type: 3}
+    maxAlive: 1
+  - prefab: {fileID: 7531805935532644372, guid: 0d77ed32b5dbe6a479b4bc6841b26893, type: 3}
+    maxAlive: 1
   spawnInterval: 8
   maxAliveEnemies: 3
   minDistanceToPlayer: 7

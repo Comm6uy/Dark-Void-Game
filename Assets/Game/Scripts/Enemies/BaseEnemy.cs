@@ -23,11 +23,15 @@ public abstract class BaseEnemy : MonoBehaviour
     /// <summary>Освещён ли враг в текущем кадре (кэш, чтобы не делать несколько рейкастов).</summary>
     protected bool inLight;
 
+    // Пока игрок в комнате, враги стоят и не реагируют на свет.
+    private bool frozenByRoom;
+
     private float pathTimer;
     private float lastBindAttempt = -10f;
 
     public bool IsInLight => inLight;
     public bool IsDead => isDead;
+    public bool IsFrozenByRoom => frozenByRoom;
 
     protected virtual void Awake()
     {
@@ -84,6 +88,16 @@ public abstract class BaseEnemy : MonoBehaviour
     protected virtual void Update()
     {
         if (isDead) return;
+
+        bool freeze = RoomZone.IsPlayerInRoom;
+        if (freeze != frozenByRoom)
+        {
+            frozenByRoom = freeze;
+            // Снимаем заморозку только если враг и сам должен стоять (например, кулак закрыл глаз).
+            SetAgentStopped(freeze || !CanMove());
+        }
+
+        if (freeze) return;
 
         if (player == null)
         {
