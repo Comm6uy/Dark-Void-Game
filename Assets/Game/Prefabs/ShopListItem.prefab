@@ -1,0 +1,313 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100000
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22400000}
+  - component: {fileID: 22200000}
+  - component: {fileID: 11400001}
+  - component: {fileID: 11400002}
+  - component: {fileID: 11400003}
+  - component: {fileID: 11400000}
+  m_Layer: 5
+  m_Name: ShopListItem
+  m_IsActive: 1
+--- !u!224 &22400000
+RectTransform:
+  m_GameObject: {fileID: 100000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children:
+  - {fileID: 22400010}
+  - {fileID: 22400020}
+  - {fileID: 22400030}
+  - {fileID: 22400040}
+  - {fileID: 22400050}
+  m_Father: {fileID: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1200, y: 154}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &22200000
+CanvasRenderer:
+  m_GameObject: {fileID: 100000}
+  m_CullTransparentMesh: 1
+--- !u!114 &11400001
+MonoBehaviour:
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+--- !u!114 &11400002
+MonoBehaviour:
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Navigation: {m_Mode: 3, m_WrapAround: 0}
+  m_Transition: 0
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 11400001}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &11400003
+MonoBehaviour:
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: 154
+  m_PreferredWidth: -1
+  m_PreferredHeight: 154
+  m_FlexibleWidth: 1
+  m_FlexibleHeight: 0
+  m_LayoutPriority: 1
+--- !u!114 &11400000
+MonoBehaviour:
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: a28a15d3305e4d4197b4afc315b00103, type: 3}
+  icon: {fileID: 11400010}
+  coin: {fileID: 11400030}
+  title: {fileID: 11400020}
+  status: {fileID: 11400040}
+  selection: {fileID: 100050}
+  button: {fileID: 11400002}
+  normalTint: {r: 1, g: 1, b: 1, a: 1}
+  mutedTint: {r: 0.48, g: 0.48, b: 0.48, a: 1}
+  expanded:
+    iconPosition: {x: 18, y: 27}
+    iconSize: 88
+    textLeft: 126
+    rightInset: 14
+    titleTop: 12
+    titleHeight: 60
+    titleSize: 34
+    stateTop: 77
+    stateHeight: 56
+    stateSize: 32
+    coinSize: 42
+    coinGap: 10
+  compact:
+    iconPosition: {x: 14, y: 27}
+    iconSize: 66
+    textLeft: 90
+    rightInset: 12
+    titleTop: 12
+    titleHeight: 60
+    titleSize: 26
+    stateTop: 77
+    stateHeight: 56
+    stateSize: 26
+    coinSize: 30
+    coinGap: 10
+  previewCatalog: {fileID: 11400000, guid: a28a15d3305e4d4197b4afc315b00107, type: 2}
+  previewProductId: flashlight.classic
+  previewCompact: 0
+--- !u!1 &100010
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22400010}
+  - component: {fileID: 22200010}
+  - component: {fileID: 11400010}
+  m_Layer: 5
+  m_Name: Icon
+  m_IsActive: 1
+--- !u!224 &22400010
+RectTransform:
+  m_GameObject: {fileID: 100010}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 22400000}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 18, y: -27}
+  m_SizeDelta: {x: 88, y: 88}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &22200010
+CanvasRenderer:
+  m_GameObject: {fileID: 100010}
+  m_CullTransparentMesh: 1
+--- !u!114 &11400010
+MonoBehaviour:
+  m_GameObject: {fileID: 100010}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Color: {r: 0.48, g: 0.48, b: 0.48, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_Texture: {fileID: 2800000, guid: 8cbd05664fbeba541aeb56cb0b7d389c, type: 3}
+  m_UVRect: {x: 0, y: 0, width: 1, height: 1}
+--- !u!1 &100020
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22400020}
+  - component: {fileID: 22200020}
+  - component: {fileID: 11400020}
+  m_Layer: 5
+  m_Name: Title
+  m_IsActive: 1
+--- !u!224 &22400020
+RectTransform:
+  m_GameObject: {fileID: 100020}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 22400000}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 126, y: -12}
+  m_SizeDelta: {x: -140, y: 60}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &22200020
+CanvasRenderer:
+  m_GameObject: {fileID: 100020}
+  m_CullTransparentMesh: 1
+--- !u!114 &11400020
+MonoBehaviour:
+  m_GameObject: {fileID: 100020}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_text: "Ручной фонарик"
+  m_fontAsset: {fileID: 11400000, guid: cdcfe4c38e764f51984fe67eb66091de, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: cdcfe4c38e764f51984fe67eb66091de, type: 2}
+  m_fontColor: {r: 0.48, g: 0.48, b: 0.48, a: 1}
+  m_fontColor32: {r: 122, g: 122, b: 122, a: 255}
+  m_fontSize: 34
+  m_fontSizeBase: 34
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 27
+  m_fontSizeMax: 34
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
+  m_enableWordWrapping: 1
+  m_isRichText: 0
+--- !u!1 &100030
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22400030}
+  - component: {fileID: 22200030}
+  - component: {fileID: 11400030}
+  m_Layer: 5
+  m_Name: Coin
+  m_IsActive: 0
+--- !u!224 &22400030
+RectTransform:
+  m_GameObject: {fileID: 100030}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 22400000}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 126, y: -81}
+  m_SizeDelta: {x: 42, y: 42}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &22200030
+CanvasRenderer:
+  m_GameObject: {fileID: 100030}
+  m_CullTransparentMesh: 1
+--- !u!114 &11400030
+MonoBehaviour:
+  m_GameObject: {fileID: 100030}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_Texture: {fileID: 2800000, guid: 53c9461cbd53099489d58b50f7445642, type: 3}
+  m_UVRect: {x: 0, y: 0, width: 1, height: 1}
+--- !u!1 &100040
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22400040}
+  - component: {fileID: 22200040}
+  - component: {fileID: 11400040}
+  m_Layer: 5
+  m_Name: State
+  m_IsActive: 1
+--- !u!224 &22400040
+RectTransform:
+  m_GameObject: {fileID: 100040}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 22400000}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 126, y: -77}
+  m_SizeDelta: {x: -140, y: 56}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &22200040
+CanvasRenderer:
+  m_GameObject: {fileID: 100040}
+  m_CullTransparentMesh: 1
+--- !u!114 &11400040
+MonoBehaviour:
+  m_GameObject: {fileID: 100040}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_text: "Экипирован"
+  m_fontAsset: {fileID: 11400000, guid: cdcfe4c38e764f51984fe67eb66091de, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: cdcfe4c38e764f51984fe67eb66091de, type: 2}
+  m_fontColor: {r: 0.48, g: 0.48, b: 0.48, a: 1}
+  m_fontColor32: {r: 122, g: 122, b: 122, a: 255}
+  m_fontSize: 32
+  m_fontSizeBase: 32
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 25
+  m_fontSizeMax: 32
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
+  m_isRichText: 0
+--- !u!1 &100050
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22400050}
+  - component: {fileID: 22200050}
+  - component: {fileID: 11400050}
+  m_Layer: 5
+  m_Name: Selection
+  m_IsActive: 0
+--- !u!224 &22400050
+RectTransform:
+  m_GameObject: {fileID: 100050}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 22400000}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 0, y: -28}
+  m_SizeDelta: {x: 3, y: 82}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &22200050
+CanvasRenderer:
+  m_GameObject: {fileID: 100050}
+  m_CullTransparentMesh: 1
+--- !u!114 &11400050
+MonoBehaviour:
+  m_GameObject: {fileID: 100050}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.6}
+  m_RaycastTarget: 0
+  m_Maskable: 1
