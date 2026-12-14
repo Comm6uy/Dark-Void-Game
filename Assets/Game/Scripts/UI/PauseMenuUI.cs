@@ -61,6 +61,7 @@ public class PauseMenuUI : MonoBehaviour
     {
         YG2.onPauseGame += HandlePlatformPause;
         GameEvents.OnPlayerDied += HandleRunEnded;
+        GameEvents.OnPlayerRevived += HandlePlayerRevived;
         GameEvents.OnLevelCompleted += HandleLevelCompleted;
     }
 
@@ -201,6 +202,16 @@ public class PauseMenuUI : MonoBehaviour
             pauseButton.interactable = false;
     }
 
+    private void HandlePlayerRevived()
+    {
+        runEnded = false;
+        manualPause = false;
+        if (pausePanel != null) pausePanel.SetActive(false);
+        PauseGameYG.SetState(1f, savedAudioPause, savedCursorVisible, savedCursorLock);
+        if (ExternalPause) Time.timeScale = 0f;
+        SynchronizeGameplay();
+    }
+
     private void SynchronizeGameplay()
     {
         if (manualPause || ExternalPause || runEnded)
@@ -246,7 +257,8 @@ public class PauseMenuUI : MonoBehaviour
 
             bool gameplay = behaviour is PlayerMovement || behaviour is PlayerInteractor ||
                             behaviour is FlashlightFollow || behaviour is BaseFlashlight ||
-                            behaviour is BaseEnemy || behaviour is YandexSDKTest;
+                            behaviour is BaseEnemy || behaviour is EnemySpawner ||
+                            behaviour is YandexSDKTest;
             bool actorAnimator = behaviour is Animator &&
                                  (behaviour.GetComponentInParent<PlayerMovement>() != null ||
                                   behaviour.GetComponentInParent<BaseEnemy>() != null);
@@ -288,6 +300,7 @@ public class PauseMenuUI : MonoBehaviour
     {
         YG2.onPauseGame -= HandlePlatformPause;
         GameEvents.OnPlayerDied -= HandleRunEnded;
+        GameEvents.OnPlayerRevived -= HandlePlayerRevived;
         GameEvents.OnLevelCompleted -= HandleLevelCompleted;
         manualPause = false;
         if (pausePanel != null)

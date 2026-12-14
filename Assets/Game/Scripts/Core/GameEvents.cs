@@ -6,6 +6,7 @@ public static class GameEvents
     public static event Action OnEnemyRepelled;
     public static event Action OnEnemyKilled;
     public static event Action OnPlayerDied;
+    public static event Action OnPlayerRevived;
     public static event Action<int> OnLevelCompleted;
     public static event Action<int> OnCoinsCollected;
 
@@ -13,6 +14,7 @@ public static class GameEvents
     public static void EnemyRepelled() => OnEnemyRepelled?.Invoke();
     public static void EnemyKilled() => OnEnemyKilled?.Invoke();
     public static void PlayerDied() => OnPlayerDied?.Invoke();
+    public static void PlayerRevived() => OnPlayerRevived?.Invoke();
     public static void LevelCompleted(int levelId) => OnLevelCompleted?.Invoke(levelId);
     public static void CoinsCollected(int amount) => OnCoinsCollected?.Invoke(amount);
 }

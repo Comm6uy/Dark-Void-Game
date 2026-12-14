@@ -76,4 +76,15 @@ public class PlayerHealth : MonoBehaviour
         invulnerableTimer = 0f;
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
+
+    /// <summary>Продолжение той же попытки, без сброса объектов или экономики.</summary>
+    public bool ReviveFull()
+    {
+        if (currentHealth > 0) return false;
+        currentHealth = Mathf.Max(1, maxHealth);
+        // Игровые, а не реальные секунды: реклама/пауза не съедают защиту.
+        invulnerableTimer = 2f;
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        return true;
+    }
 }

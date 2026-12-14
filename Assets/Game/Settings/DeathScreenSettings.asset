@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d31a7ec01d54a508e0f297cab6d0101, type: 3}
+  m_Name: DeathScreenSettings
+  m_EditorClassIdentifier: Assembly-CSharp::DeathScreenSettings
+  inkfree: {fileID: 11400000, guid: cdcfe4c38e764f51984fe67eb66091de, type: 2}
+  quoteSourceFont: {fileID: 12800000, guid: 19b21e9d61b083a439ac45a008353e03, type: 3}
+  panelFrame: {fileID: 21300000, guid: 71f975cbfd1b91a41816aee4ee3076f3, type: 3}
+  buttonFrame: {fileID: 21300000, guid: 41f79b3206e73c04ba1b3236ef30c6ec, type: 3}
+  adIcon: {fileID: 21300000, guid: 222323b0562c84e42b6cff7e731dbfe3, type: 3}
+  televisionNoise: {fileID: 2800000, guid: 78e09c308ad29e74585dad37836654c4, type: 3}
+  horizontalNoise:
+  - {fileID: 2800000, guid: 9ca9f605bf1e56a418e639ecf99ddeb3, type: 3}
+  - {fileID: 2800000, guid: 45a43bcdb08ac164b9bfb49e6b6ec69c, type: 3}
+  - {fileID: 2800000, guid: a5162e6b82215124baf00eaf5e32481e, type: 3}
+  interferenceShader: {fileID: 4800000, guid: 7d31a7ec01d54a508e0f297cab6d0103, type: 3}
+  blackoutFade: 1.3
+  blackHold: 0.6
+  staticFadeIn: 0.35
+  staticHold: 1
+  quoteFadeIn: 0.45
+  quoteHold: 2.2
+  staticFadeOut: 0.65
+  transitionHold: 0.45
+  firstLineFadeIn: 0.8
+  firstLineHold: 0.7
+  secondLineFadeIn: 0.8
+  secondLineHold: 0.7
+  panelFadeIn: 0.8
+  returnToGameFade: 0.25
+  televisionFramesPerSecond: 18
+  horizontalFramesPerSecond: 8
+  horizontalOpacity: 0.12
+  reviveRewardId: darkvoid_revive
+  adOpenTimeout: 12

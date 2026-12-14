@@ -52,6 +52,9 @@ public class GameManager : MonoBehaviour
 
     private bool isGameOver = false;
     private bool isLevelCompleted = false;
+    private bool reviveUsed;
+    public bool IsGameOver => isGameOver;
+    public bool CanRevive => isGameOver && !isLevelCompleted && !isLeavingLevel && !reviveUsed;
 
     // Защита от двойного вызова кнопками (Inspector + код), иначе сцена грузится дважды.
     private bool isLeavingLevel;
@@ -223,10 +226,36 @@ public class GameManager : MonoBehaviour
 
         if (bankCoinsOnDeath) Wallet.BankSession();
         YG2.SaveProgress();
+        // Закрываем возможный overlay записки, не снимая состояние смерти.
+        if (NoteReader.Instance != null) NoteReader.Instance.Close();
         GameEvents.PlayerDied();
         Time.timeScale = 0f;
 
-        if (deathScreen != null) deathScreen.SetActive(true);
+        if (deathScreen != null)
+        {
+            deathScreen.SetActive(true);
+            deathScreen.GetComponent<DeathScreen>()?.BeginDeathSequence(this);
+        }
+    }
+
+    /// <summary>Вызывается экраном смерти только после награды и закрытия рекламы.</summary>
+    public bool TryRevive()
+    {
+        if (!CanRevive || YG2.isPauseGame || YG2.nowAdsShow || PauseGameYG.inst != null)
+            return false;
+        PlayerHealth health = PlayerHealth.Instance;
+        if (health == null || !health.ReviveFull()) return false;
+
+        reviveUsed = true;
+        isGameOver = false;
+        IsPaused = false;
+        IsTimerPaused = false;
+        // Время, заряд/Последняя надежда, ключ, враги и лут остаются как были.
+        // Ни BankSession, ни ResetSession, ни события наград здесь не вызываются.
+        if (deathScreen != null) deathScreen.SetActive(false);
+        GameEvents.PlayerRevived();
+        Time.timeScale = 1f;
+        return true;
     }
 
     public void RestartLevel()
