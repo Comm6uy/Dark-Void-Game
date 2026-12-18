@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Сплошная база экипированного фонаря и штрихованная разница.
-/// При потере штрихи вырезаны из базы, при улучшении продолжают её вправо.
+/// Общая часть белая; улучшение — чёрные восходящие штрихи на белом,
+/// потеря — белые нисходящие штрихи на чёрном. Разница ограничена значениями обоих предметов.
 /// Одна UI-сетка без материалов, текстур шума и обновления каждый кадр.
 /// </summary>
 public sealed class ShopComparisonGraphic : MaskableGraphic
@@ -36,11 +36,13 @@ public sealed class ShopComparisonGraphic : MaskableGraphic
         float high = r.xMin + r.width * Mathf.Max(baseline, candidate) / 5f;
         Quad(vh, r.xMin, r.yMin, low, r.yMax, Color.white);
         if (baseline == candidate) return;
-        Quad(vh, low, r.yMin, high, r.yMax, Color.white);
-        // Строим наклонные чёрные штрихи, точно обрезанные по границам разницы.
+        bool improved = candidate > baseline;
+        Quad(vh, low, r.yMin, high, r.yMax, improved ? Color.white : Color.black);
+        Color stripeColor = improved ? Color.black : Color.white;
+        // Меняется только знак наклона: улучшение /, ухудшение \.
         float spacing = Mathf.Max(2f, stripeSpacing);
         float thickness = Mathf.Clamp(stripeThickness, 0.5f, spacing - 0.5f);
-        float slant = r.height * stripeSlant;
+        float slant = r.height * Mathf.Abs(stripeSlant) * (improved ? 1f : -1f);
         for (float x = low - Mathf.Max(0f, slant); x < high + Mathf.Max(0f, -slant); x += spacing)
         {
             // Делим наклонный штрих на короткие горизонтальные трапеции.
@@ -53,10 +55,10 @@ public sealed class ShopComparisonGraphic : MaskableGraphic
                 float c = Mathf.Clamp(x + slant * t1 + thickness, low, high);
                 float d = Mathf.Clamp(x + slant * t1, low, high);
                 int start = vh.currentVertCount;
-                Vertex(vh, a, Mathf.Lerp(r.yMin, r.yMax, t0), Color.black);
-                Vertex(vh, b, Mathf.Lerp(r.yMin, r.yMax, t0), Color.black);
-                Vertex(vh, c, Mathf.Lerp(r.yMin, r.yMax, t1), Color.black);
-                Vertex(vh, d, Mathf.Lerp(r.yMin, r.yMax, t1), Color.black);
+                Vertex(vh, a, Mathf.Lerp(r.yMin, r.yMax, t0), stripeColor);
+                Vertex(vh, b, Mathf.Lerp(r.yMin, r.yMax, t0), stripeColor);
+                Vertex(vh, c, Mathf.Lerp(r.yMin, r.yMax, t1), stripeColor);
+                Vertex(vh, d, Mathf.Lerp(r.yMin, r.yMax, t1), stripeColor);
                 vh.AddTriangle(start, start + 1, start + 2);
                 vh.AddTriangle(start + 2, start + 3, start);
             }

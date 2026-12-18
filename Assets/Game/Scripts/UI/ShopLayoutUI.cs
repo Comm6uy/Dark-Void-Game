@@ -1,45 +1,26 @@
-using System;
 using UnityEngine;
 
-/// <summary>Управляет только двумя панелями и Safe Area; остальные RectTransform редактируются напрямую.</summary>
+/// <summary>Масштабирует магазин в Safe Area. Открытие карточки меняет только её видимость.</summary>
 [ExecuteAlways]
 public sealed class ShopLayoutUI : MonoBehaviour
 {
-    [Serializable]
-    private struct PanelRect
-    {
-        public Vector2 anchorMin, anchorMax, offsetMin, offsetMax;
-        public void Apply(RectTransform target)
-        {
-            target.anchorMin = anchorMin;
-            target.anchorMax = anchorMax;
-            target.offsetMin = offsetMin;
-            target.offsetMax = offsetMax;
-        }
-    }
-
-    [SerializeField] private RectTransform root, listPanel, detailsPanel;
+    [SerializeField] private RectTransform root, detailsPanel;
     [Header("Размер дизайн-области и безопасные поля")]
     [SerializeField, Min(100f)] private float designHeight = 1000f;
     [SerializeField] private Vector2 designWidthRange = new Vector2(1500f, 2100f);
     [SerializeField] private Vector2 safePadding = Vector2.zero;
-    [Header("Полный список")]
-    [SerializeField] private PanelRect fullList;
-    [Header("Список рядом с карточкой")]
-    [SerializeField] private PanelRect narrowList, detailCard;
     [Header("Предпросмотр без Play Mode")]
     [SerializeField] private bool showDetailsInEditor;
 
     private bool detailed, dirty = true;
     private Vector2 previousSize;
     private Rect previousSafeArea;
-    public bool IsConfigured => root != null && listPanel != null && detailsPanel != null;
+    public bool IsConfigured => root != null && detailsPanel != null;
 
     public void SetDetailed(bool value)
     {
         detailed = value;
-        dirty = true;
-        ApplyLayout();
+        ApplyDetailVisibility();
     }
 
     private void OnEnable() => dirty = true;
@@ -50,6 +31,7 @@ public sealed class ShopLayoutUI : MonoBehaviour
     public void ApplyLayout()
     {
         if (!IsConfigured) return;
+        ApplyDetailVisibility();
         RectTransform parent = root.parent as RectTransform;
         if (parent == null) return;
         Vector2 size = parent.rect.size;
@@ -78,11 +60,12 @@ public sealed class ShopLayoutUI : MonoBehaviour
         root.sizeDelta = new Vector2(width, height);
         root.localScale = new Vector3(scale, scale, 1f);
         root.anchoredPosition = offset;
-        bool show = playing ? detailed : showDetailsInEditor;
-        (show ? narrowList : fullList).Apply(listPanel);
-        detailCard.Apply(detailsPanel);
+    }
+
+    private void ApplyDetailVisibility()
+    {
+        if (detailsPanel == null) return;
+        bool show = Application.IsPlaying(gameObject) ? detailed : showDetailsInEditor;
         if (detailsPanel.gameObject.activeSelf != show) detailsPanel.gameObject.SetActive(show);
-        foreach (ShopItemUI row in listPanel.GetComponentsInChildren<ShopItemUI>(true))
-            if (row.IsConfigured) row.SetCompact(show);
     }
 }

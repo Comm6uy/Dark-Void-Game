@@ -3,7 +3,7 @@
     "enemiesRepelled": 34,
     "enemiesKilled": 7,
     "levelsCompleted": 1,
-    "coinsCollected": 186,
+    "coinsCollected": 700,
     "deathsCount": 7,
     "crystalsCollected": 0,
     "goldenKeys": 0,
@@ -24,7 +24,7 @@
         1,
         1
     ],
-    "lastQuestsDate": "2026-12-15",
+    "lastQuestsDate": "2026-12-18",
     "ownedBoosterIds": [],
     "ownedBoosterSessions": [],
     "intExample": 5,
@@ -35,5 +35,5 @@
         false,
         false
     ],
-    "idSave": 170
+    "idSave": 171
 }

@@ -15,28 +15,6 @@ MonoBehaviour:
   coinIcon: {fileID: 2800000, guid: 53c9461cbd53099489d58b50f7445642, type: 3}
   starterFlashlightId: flashlight.classic
   products:
-  - id: flashlight.classic
-    category: 0
-    title: "Ручной фонарик"
-    description: "Простое светило на батарейках. Но в сущности — твоё единственное спасение."
-    price: 0
-    icon: {fileID: 2800000, guid: 8cbd05664fbeba541aeb56cb0b7d389c, type: 3}
-    stats:
-      radius: 2
-      range: 2
-      surroundingVisibility: 2
-      energy: 3
-      rechargeSpeed: 2
-    previewFront:
-    - {fileID: 1531168168315988609, guid: ddb5dc05b94aa1447ba94bf18d58efe7, type: 3}
-    previewSide:
-    - {fileID: -5420810041716901365, guid: ddb5dc05b94aa1447ba94bf18d58efe7, type: 3}
-    previewFramesPerSecond: 5
-    previewSize: 160
-    unavailableMessage: "Механика пока недоступна"
-    flashlightType: {fileID: 11400000, guid: 6edb21d4ff64452a806619f95c77a303, type: 2}
-    flashlightVisual: {fileID: 11400000, guid: 6edb21d4ff64452a806619f95c77a304, type: 2}
-    characterSkin: {fileID: 0}
   - id: flashlight.hanging
     category: 0
     title: "Подвесной фонарик"
@@ -58,6 +36,28 @@ MonoBehaviour:
     unavailableMessage: "Механика пока недоступна"
     flashlightType: {fileID: 0}
     flashlightVisual: {fileID: 0}
+    characterSkin: {fileID: 0}
+  - id: flashlight.classic
+    category: 0
+    title: "Ручной фонарик"
+    description: "Простое светило на батарейках. Но в сущности — твоё единственное спасение."
+    price: 0
+    icon: {fileID: 2800000, guid: 8cbd05664fbeba541aeb56cb0b7d389c, type: 3}
+    stats:
+      radius: 2
+      range: 2
+      surroundingVisibility: 2
+      energy: 3
+      rechargeSpeed: 2
+    previewFront:
+    - {fileID: 1531168168315988609, guid: ddb5dc05b94aa1447ba94bf18d58efe7, type: 3}
+    previewSide:
+    - {fileID: -5420810041716901365, guid: ddb5dc05b94aa1447ba94bf18d58efe7, type: 3}
+    previewFramesPerSecond: 5
+    previewSize: 160
+    unavailableMessage: "Механика пока недоступна"
+    flashlightType: {fileID: 11400000, guid: 6edb21d4ff64452a806619f95c77a303, type: 2}
+    flashlightVisual: {fileID: 11400000, guid: 6edb21d4ff64452a806619f95c77a304, type: 2}
     characterSkin: {fileID: 0}
   - id: flashlight.searchlight
     category: 0
@@ -148,29 +148,6 @@ MonoBehaviour:
     flashlightType: {fileID: 0}
     flashlightVisual: {fileID: 0}
     characterSkin: {fileID: 0}
-  - id: flashlight.candle
-    category: 0
-    title: "Свечка"
-    description: "Свет, что всю историю давал людям проходить сквозь тьму. Поможет ли тебе? Пока только обжигает воском твою руку."
-    price: 666
-    icon: {fileID: 2800000, guid: 9339ff58962b8d948a00541bf3599a75, type: 3}
-    stats:
-      radius: 4
-      range: 2
-      surroundingVisibility: 3
-      energy: 5
-      rechargeSpeed: 1
-    previewFront:
-    - {fileID: 1531168168315988609, guid: fa240728997c57a49a25e3dda94e6572, type: 3}
-    - {fileID: -911445175, guid: fa240728997c57a49a25e3dda94e6572, type: 3}
-    - {fileID: -1422684985, guid: fa240728997c57a49a25e3dda94e6572, type: 3}
-    previewSide: []
-    previewFramesPerSecond: 5
-    previewSize: 220
-    unavailableMessage: "Механика пока недоступна"
-    flashlightType: {fileID: 0}
-    flashlightVisual: {fileID: 0}
-    characterSkin: {fileID: 0}
   - id: flashlight.fireflies
     category: 0
     title: "Светлячки"
@@ -189,6 +166,29 @@ MonoBehaviour:
     - {fileID: -2635876091532569230, guid: 390ac0c470e93d349bd02f39738a2e12, type: 3}
     previewSide: []
     previewFramesPerSecond: 4
+    previewSize: 220
+    unavailableMessage: "Механика пока недоступна"
+    flashlightType: {fileID: 0}
+    flashlightVisual: {fileID: 0}
+    characterSkin: {fileID: 0}
+  - id: flashlight.candle
+    category: 0
+    title: "Свечка"
+    description: "Свет, что всю историю давал людям проходить сквозь тьму. Поможет ли тебе? Пока только обжигает воском твою руку."
+    price: 666
+    icon: {fileID: 2800000, guid: 9339ff58962b8d948a00541bf3599a75, type: 3}
+    stats:
+      radius: 4
+      range: 2
+      surroundingVisibility: 3
+      energy: 5
+      rechargeSpeed: 1
+    previewFront:
+    - {fileID: 1531168168315988609, guid: fa240728997c57a49a25e3dda94e6572, type: 3}
+    - {fileID: -911445175, guid: fa240728997c57a49a25e3dda94e6572, type: 3}
+    - {fileID: -1422684985, guid: fa240728997c57a49a25e3dda94e6572, type: 3}
+    previewSide: []
+    previewFramesPerSecond: 5
     previewSize: 220
     unavailableMessage: "Механика пока недоступна"
     flashlightType: {fileID: 0}
