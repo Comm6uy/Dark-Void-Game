@@ -22,6 +22,7 @@ public sealed class ShopPanelUI : MonoBehaviour
     [SerializeField] private CanvasGroup inputGroup;
     [SerializeField] private TMP_Text balance;
     [SerializeField] private Button close;
+    [SerializeField] private Button flashlightsTab, charactersTab;
     [SerializeField] private RawImage balanceCoin;
     [SerializeField] private Image frontPreview, sidePreview;
     [Header("Позиции видов внутри превью (0..1)")]
@@ -30,6 +31,7 @@ public sealed class ShopPanelUI : MonoBehaviour
     [SerializeField] private Vector2 singlePosition = new Vector2(0.5f, 0.5f);
     [Header("Образец карточки и превью в редакторе (не экипировка)")]
     [SerializeField] private string editorProductId = "flashlight.classic";
+    [SerializeField] private ShopCategory editorCategory = ShopCategory.Flashlights;
 #if UNITY_EDITOR
     [Header("Временный тест интерфейса — только Unity Editor")]
     [Tooltip("Покупки, баланс и экипировка только в памяти текущего Play-сеанса. Не меняет Wallet и сохранения.")]
@@ -38,11 +40,13 @@ public sealed class ShopPanelUI : MonoBehaviour
     private readonly HashSet<string> testOwnedIds = new HashSet<string>();
     private bool testInitialized;
     private int testBalance;
-    private string testEquippedId;
+    private readonly Dictionary<ShopCategory, string> testEquippedIds = new Dictionary<ShopCategory, string>();
 #endif
     private bool editorDirty = true;
     private readonly List<ShopItemUI> rows = new List<ShopItemUI>();
-    private readonly List<ShopProduct> flashlights = new List<ShopProduct>();
+    private readonly List<ShopProduct> products = new List<ShopProduct>();
+    private readonly Dictionary<ShopCategory, float> categoryScroll = new Dictionary<ShopCategory, float>();
+    private ShopCategory activeCategory = ShopCategory.Flashlights;
     private ShopProduct selected, equipped;
     private bool ready, detailOpen, initialized, subscribed;
     private float previewClock;
@@ -77,16 +81,16 @@ public sealed class ShopPanelUI : MonoBehaviour
         }
     }
 
-    private ShopProduct ResolveEquipped()
+    private ShopProduct ResolveEquipped(ShopCategory category)
     {
 #if UNITY_EDITOR
         if (IsEditorTestMode)
         {
             EnsureTestSession();
-            return catalog.Find(testEquippedId);
+            return catalog.Find(testEquippedIds[category]);
         }
 #endif
-        return catalog.Find(catalog.StarterFlashlightId);
+        return catalog.Find(catalog.GetStarterId(category));
     }
 
 #if UNITY_EDITOR
@@ -96,7 +100,10 @@ public sealed class ShopPanelUI : MonoBehaviour
         testBalance = Mathf.Max(0, editorTestStartingBalance);
         testOwnedIds.Clear();
         testOwnedIds.Add(catalog.StarterFlashlightId);
-        testEquippedId = catalog.StarterFlashlightId;
+        testOwnedIds.Add(catalog.StarterCharacterId);
+        testEquippedIds.Clear();
+        testEquippedIds[ShopCategory.Flashlights] = catalog.StarterFlashlightId;
+        testEquippedIds[ShopCategory.Characters] = catalog.StarterCharacterId;
         testInitialized = true;
     }
 
@@ -105,10 +112,10 @@ public sealed class ShopPanelUI : MonoBehaviour
     {
         testInitialized = false;
         testOwnedIds.Clear();
-        testEquippedId = null;
+        testEquippedIds.Clear();
         if (Application.IsPlaying(gameObject) && ready)
         {
-            equipped = ResolveEquipped();
+            equipped = ResolveEquipped(activeCategory);
             Refresh();
         }
         else editorDirty = true;
@@ -119,12 +126,13 @@ public sealed class ShopPanelUI : MonoBehaviour
     {
         testInitialized = false;
         testOwnedIds.Clear();
-        testEquippedId = null;
+        testEquippedIds.Clear();
     }
 
     private void ApplyTestAction()
     {
-        if (!IsEditorTestMode || !CanInteract || !detailOpen || selected == null) return;
+        if (!IsEditorTestMode || !CanInteract || !detailOpen || selected == null ||
+            selected.Category != activeCategory) return;
         ShopItemState state = GetState(selected);
         if (state == ShopItemState.NotOwnedAffordable)
         {
@@ -137,7 +145,7 @@ public sealed class ShopPanelUI : MonoBehaviour
         else if (state == ShopItemState.Owned)
         {
             if (!IsEquipAllowed(selected)) return;
-            testEquippedId = selected.Id;
+            testEquippedIds[selected.Category] = selected.Id;
             equipped = selected; // Только база сравнения UI, без обращения к игроку.
         }
         else return;
@@ -155,29 +163,29 @@ public sealed class ShopPanelUI : MonoBehaviour
         ready = ValidateReferences();
         if (!ready) return; // Статическая структура всё равно видна и доступна в Hierarchy.
         details.BackButton.onClick.AddListener(BackToList);
+        flashlightsTab.onClick.AddListener(ShowFlashlights);
+        charactersTab.onClick.AddListener(ShowCharacters);
 #if UNITY_EDITOR
         details.ActionButton.onClick.AddListener(ApplyTestAction);
 #endif
         if (!initialized) BindRows();
-        equipped = ResolveEquipped();
-        selected = equipped;
-        detailOpen = false;
-        layout.SetDetailed(false);
-        scroll.StopMovement();
-        Canvas.ForceUpdateCanvases();
-        scroll.verticalNormalizedPosition = 1f;
-        Refresh();
-        ResetPreview();
+        ApplyCategory(activeCategory);
         editorDirty = false;
-        if (CanInteract && rows.Count > 0 && EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject(rows[0].gameObject);
+        if (CanInteract && EventSystem.current != null)
+            for (int i = 0; i < rows.Count; i++)
+                if (products[i].Category == activeCategory)
+                {
+                    EventSystem.current.SetSelectedGameObject(rows[i].gameObject);
+                    break;
+                }
     }
 
     private bool ValidateReferences()
     {
         if (catalog == null || listItemPrefab == null || menu == null || layout == null ||
             details == null || content == null || scroll == null || inputGroup == null ||
-            balance == null || close == null || balanceCoin == null || frontPreview == null || sidePreview == null)
+            balance == null || close == null || balanceCoin == null || frontPreview == null || sidePreview == null ||
+            flashlightsTab == null || charactersTab == null)
         {
             Debug.LogError("[ShopPanelUI] Не назначена ссылка в разделе «Постоянные элементы сцены».", this);
             return false;
@@ -197,13 +205,13 @@ public sealed class ShopPanelUI : MonoBehaviour
 
     private void BindRows()
     {
-        // В сцене уже есть восемь экземпляров одного префаба для просмотра без Play Mode.
+        // В сцене уже есть экземпляры одного префаба обеих категорий для просмотра без Play Mode.
         // Повторно используем их; при расширении каталога клонируется только строка.
         ShopItemUI[] authored = content.GetComponentsInChildren<ShopItemUI>(true);
         var used = new HashSet<ShopItemUI>();
         foreach (ShopProduct product in catalog.Products)
         {
-            if (product.Category != ShopCategory.Flashlights) continue;
+            if (!IsSupportedCategory(product.Category)) continue;
             ShopItemUI row = null;
             foreach (ShopItemUI candidate in authored)
                 if (!used.Contains(candidate) && candidate.PreviewProductId == product.Id && candidate.IsConfigured)
@@ -213,7 +221,7 @@ public sealed class ShopPanelUI : MonoBehaviour
             row.gameObject.SetActive(true);
             row.transform.SetSiblingIndex(rows.Count);
             row.Bind(product, catalog, SelectProduct, EnsureVisible);
-            flashlights.Add(product);
+            products.Add(product);
             rows.Add(row);
         }
         foreach (ShopItemUI unused in authored)
@@ -229,6 +237,8 @@ public sealed class ShopPanelUI : MonoBehaviour
         Wallet.Changed -= Refresh;
         YG2.onGetSDKData -= Refresh;
         if (close != null) close.onClick.RemoveListener(Close);
+        if (flashlightsTab != null) flashlightsTab.onClick.RemoveListener(ShowFlashlights);
+        if (charactersTab != null) charactersTab.onClick.RemoveListener(ShowCharacters);
         if (details != null && details.BackButton != null)
             details.BackButton.onClick.RemoveListener(BackToList);
 #if UNITY_EDITOR
@@ -253,7 +263,7 @@ public sealed class ShopPanelUI : MonoBehaviour
         if (editorDirty)
         {
             editorDirty = false;
-            equipped = ResolveEquipped();
+            equipped = ResolveEquipped(activeCategory);
             Refresh();
         }
         bool allow = CanInteract;
@@ -276,11 +286,20 @@ public sealed class ShopPanelUI : MonoBehaviour
     {
         editorDirty = false;
         if (Application.IsPlaying(gameObject) || catalog == null || details == null ||
-            frontPreview == null || sidePreview == null) return;
+            content == null || frontPreview == null || sidePreview == null) return;
         if (!catalog.TryValidate(out _) || !details.TryValidate(out _)) return;
+        if (!IsSupportedCategory(editorCategory)) return;
+        ShopProduct baseline = catalog.Find(catalog.GetStarterId(editorCategory));
         ShopProduct sample = catalog.Find(editorProductId);
-        ShopProduct baseline = catalog.Find(catalog.StarterFlashlightId);
-        if (sample == null || sample.Category != ShopCategory.Flashlights || baseline == null) return;
+        if (sample == null || sample.Category != editorCategory) sample = baseline;
+        if (sample == null || baseline == null) return;
+        foreach (ShopItemUI row in content.GetComponentsInChildren<ShopItemUI>(true))
+        {
+            ShopProduct item = catalog.Find(row.PreviewProductId);
+            row.gameObject.SetActive(item != null && item.Category == editorCategory);
+        }
+        content.anchoredPosition = Vector2.zero;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(content);
         selected = sample;
         equipped = baseline;
         bool starter = sample == baseline;
@@ -295,11 +314,11 @@ public sealed class ShopPanelUI : MonoBehaviour
         {
             EnsureTestSession();
             return ShopProduct.GetState(testOwnedIds.Contains(product.Id),
-                product.Id == testEquippedId, product.Price, testBalance);
+                product.Id == testEquippedIds[product.Category], product.Price, testBalance);
         }
 #endif
-        bool starter = product.Id == catalog.StarterFlashlightId;
-        return ShopProduct.GetState(starter, product == equipped, product.Price, CurrentBalance);
+        bool starter = product.Id == catalog.GetStarterId(product.Category);
+        return ShopProduct.GetState(starter, product == ResolveEquipped(product.Category), product.Price, CurrentBalance);
     }
 
     private void Refresh()
@@ -307,19 +326,56 @@ public sealed class ShopPanelUI : MonoBehaviour
         if (!ready || equipped == null) return;
         balance.text = CurrentBalance + " M";
         for (int i = 0; i < rows.Count; i++)
-            rows[i].Refresh(GetState(flashlights[i]), detailOpen && flashlights[i] == selected);
+            rows[i].Refresh(GetState(products[i]), detailOpen && products[i] == selected);
         if (selected != null) details.Show(selected, equipped, GetState(selected),
             IsPurchaseAllowed(selected), IsEquipAllowed(selected));
     }
 
     // Точки подключения будущих правил настоящего инвентаря.
     // Пока неготовые механики разрешены только внутри изолированного Editor-теста.
-    private bool IsPurchaseAllowed(ShopProduct product) => product != null && IsEditorTestMode;
-    private bool IsEquipAllowed(ShopProduct product) => product != null && IsEditorTestMode;
+    private bool IsPurchaseAllowed(ShopProduct product) => product != null &&
+        IsSupportedCategory(product.Category) && IsEditorTestMode;
+    private bool IsEquipAllowed(ShopProduct product) => product != null &&
+        IsSupportedCategory(product.Category) && IsEditorTestMode;
+
+    private static bool IsSupportedCategory(ShopCategory category) =>
+        category == ShopCategory.Flashlights || category == ShopCategory.Characters;
+
+    private void ShowFlashlights() => SwitchCategory(ShopCategory.Flashlights);
+    private void ShowCharacters() => SwitchCategory(ShopCategory.Characters);
+
+    private void SwitchCategory(ShopCategory category)
+    {
+        if (!CanInteract || !IsSupportedCategory(category) || activeCategory == category) return;
+        categoryScroll[activeCategory] = content.anchoredPosition.y;
+        ApplyCategory(category);
+    }
+
+    private void ApplyCategory(ShopCategory category)
+    {
+        scroll.StopMovement();
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null &&
+            EventSystem.current.currentSelectedGameObject.transform.IsChildOf(content))
+            EventSystem.current.SetSelectedGameObject(null);
+        activeCategory = category;
+        detailOpen = false;
+        layout.SetDetailed(false);
+        equipped = ResolveEquipped(category);
+        selected = equipped;
+        for (int i = 0; i < rows.Count; i++)
+            rows[i].gameObject.SetActive(products[i].Category == category);
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        categoryScroll.TryGetValue(category, out float offset);
+        content.anchoredPosition = new Vector2(0f,
+            Mathf.Clamp(offset, 0f, Mathf.Max(0f, content.rect.height - scroll.viewport.rect.height)));
+        Refresh(); // Даже скрытая карточка уже содержит данные новой категории.
+        ResetPreview();
+    }
 
     private void SelectProduct(ShopProduct product)
     {
-        if (!CanInteract) return;
+        if (!CanInteract || product.Category != activeCategory) return;
         scroll.StopMovement();
         selected = product;
         detailOpen = true;
@@ -335,7 +391,7 @@ public sealed class ShopPanelUI : MonoBehaviour
         detailOpen = false;
         layout.SetDetailed(false);
         Refresh();
-        int index = flashlights.IndexOf(selected);
+        int index = products.IndexOf(selected);
         if (index >= 0 && EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(rows[index].gameObject);
     }
@@ -349,6 +405,11 @@ public sealed class ShopPanelUI : MonoBehaviour
     {
         previewClock = 0f;
         previousFrame = -1;
+        frontPreview.sprite = null;
+        sidePreview.sprite = null;
+        sidePreview.gameObject.SetActive(false);
+        frontPreview.preserveAspect = true;
+        sidePreview.preserveAspect = true;
         bool hasSide = selected.PreviewSide != null && selected.PreviewSide.Length > 0;
         PlacePreview(frontPreview.rectTransform, hasSide ? frontPosition : singlePosition, selected.PreviewSize);
         PlacePreview(sidePreview.rectTransform, sidePosition, selected.PreviewSize);

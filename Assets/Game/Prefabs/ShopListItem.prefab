@@ -21,6 +21,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
+  - {fileID: 22400070}
   - {fileID: 22400010}
   - {fileID: 22400020}
   - {fileID: 22400060}
@@ -76,6 +77,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a28a15d3305e4d4197b4afc315b00103, type: 3}
   icon: {fileID: 11400010}
   coin: {fileID: 11400030}
+  portraitBackground: {fileID: 11400070}
+  iconBounds: {x: 88, y: 88}
   title: {fileID: 11400020}
   status: {fileID: 11400040}
   selection: {fileID: 100050}
@@ -84,6 +87,15 @@ MonoBehaviour:
   mutedTint: {r: 0.48, g: 0.48, b: 0.48, a: 1}
   priceFontSize: 52
   ownedFontSize: 36
+  characterLayout:
+    portraitBounds: {x: 104, y: 104}
+    portraitCenter: {x: 76, y: -72}
+    textLeft: 136
+    rightInset: 12
+    titleTop: 8
+    titleHeight: 56
+    stateTop: 60
+    stateHeight: 72
   previewCatalog: {fileID: 11400000, guid: a28a15d3305e4d4197b4afc315b00107, type: 2}
   previewProductId: flashlight.classic
 --- !u!1 &100010
@@ -105,9 +117,9 @@ RectTransform:
   m_Father: {fileID: 22400000}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 34, y: -27}
+  m_AnchoredPosition: {x: 78, y: -71}
   m_SizeDelta: {x: 88, y: 88}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &22200010
 CanvasRenderer:
   m_GameObject: {fileID: 100010}
@@ -361,3 +373,38 @@ MonoBehaviour:
   m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
+--- !u!1 &100070
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22400070}
+  - component: {fileID: 22200070}
+  - component: {fileID: 11400070}
+  m_Layer: 5
+  m_Name: PortraitBackground
+  m_IsActive: 0
+--- !u!224 &22400070
+RectTransform:
+  m_GameObject: {fileID: 100070}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 22400000}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 78, y: -71}
+  m_SizeDelta: {x: 88, y: 88}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &22200070
+CanvasRenderer:
+  m_GameObject: {fileID: 100070}
+  m_CullTransparentMesh: 1
+--- !u!114 &11400070
+MonoBehaviour:
+  m_GameObject: {fileID: 100070}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Color: {r: 0.75, g: 0.75, b: 0.75, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopCatalog
   coinIcon: {fileID: 2800000, guid: 53c9461cbd53099489d58b50f7445642, type: 3}
   starterFlashlightId: flashlight.classic
+  starterCharacterId: character.classic
   products:
   - id: flashlight.hanging
     category: 0
@@ -194,3 +195,45 @@ MonoBehaviour:
     flashlightType: {fileID: 0}
     flashlightVisual: {fileID: 0}
     characterSkin: {fileID: 0}
+  - id: character.classic
+    category: 2
+    title: "Ты"
+    description: "Мелкое беспомощное существо, которое, однако, всё ещё пытается барахтаться во тьме в поисках света в конце туннеля"
+    price: 0
+    icon: {fileID: 2800000, guid: f36bea94dc95633418e8645d1fc220bd, type: 3}
+    portrait: {fileID: 0}
+    portraitUV:
+      serializedVersion: 2
+      x: 0
+      y: 0.85
+      width: 0.25
+      height: 0.15
+    previewFront:
+    - {fileID: -6251985052191976552, guid: f36bea94dc95633418e8645d1fc220bd, type: 3}
+    previewSide: []
+    previewFramesPerSecond: 1
+    previewSize: 240
+    flashlightType: {fileID: 0}
+    flashlightVisual: {fileID: 0}
+    characterSkin: {fileID: 11400000, guid: 6edb21d4ff64452a806619f95c77a301, type: 2}
+  - id: character.office
+    category: 2
+    title: "Джон"
+    description: "Угораздило человека заснуть на рабочем месте. Наверное, стоило уделять больше времени сну. Теперь он может спать вечно"
+    price: 250
+    icon: {fileID: 2800000, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    portrait: {fileID: 0}
+    portraitUV:
+      serializedVersion: 2
+      x: 0
+      y: 0.85
+      width: 0.25
+      height: 0.15
+    previewFront:
+    - {fileID: 4709322299102667466, guid: 868e87cd8fc337b44bab199d33962f48, type: 3}
+    previewSide: []
+    previewFramesPerSecond: 1
+    previewSize: 240
+    flashlightType: {fileID: 0}
+    flashlightVisual: {fileID: 0}
+    characterSkin: {fileID: 11400000, guid: 6edb21d4ff64452a806619f95c77a302, type: 2}

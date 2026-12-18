@@ -40,6 +40,10 @@ public sealed class ShopProduct
     [SerializeField, Min(0)] private int price;
     [Tooltip("Полная рисованная иконка из UI/Кнопки, включая все лучи.")]
     [SerializeField] private Texture2D icon;
+    [Header("Портрет персонажа (не влияет на игровую внешность)")]
+    [Tooltip("Необязательно: отдельный портрет. Без него используется Icon с Portrait UV.")]
+    [SerializeField] private Sprite portrait;
+    [SerializeField] private Rect portraitUV = new Rect(0f, 0f, 1f, 1f);
     [SerializeField] private ShopDisplayStats stats = new ShopDisplayStats();
     [Tooltip("Первый вид предмета. Несколько кадров — анимация, не разные ракурсы.")]
     [SerializeField] private Sprite[] previewFront;
@@ -59,7 +63,18 @@ public sealed class ShopProduct
     public string Title => title;
     public string Description => description;
     public int Price => Mathf.Max(0, price);
-    public Texture2D Icon => icon;
+    public Texture2D Icon => category == ShopCategory.Characters && portrait != null ? portrait.texture : icon;
+    public Rect IconUV
+    {
+        get
+        {
+            if (category != ShopCategory.Characters) return new Rect(0f, 0f, 1f, 1f);
+            if (portrait == null) return portraitUV;
+            Rect rect = portrait.rect;
+            return new Rect(rect.x / portrait.texture.width, rect.y / portrait.texture.height,
+                rect.width / portrait.texture.width, rect.height / portrait.texture.height);
+        }
+    }
     public ShopDisplayStats Stats => stats;
     public Sprite[] PreviewFront => previewFront;
     public Sprite[] PreviewSide => previewSide;
@@ -85,10 +100,14 @@ public sealed class ShopCatalog : ScriptableObject
 {
     [SerializeField] private Texture2D coinIcon;
     [SerializeField] private string starterFlashlightId = "flashlight.classic";
+    [SerializeField] private string starterCharacterId = "character.classic";
     [SerializeField] private List<ShopProduct> products = new List<ShopProduct>();
 
     public Texture2D CoinIcon => coinIcon;
     public string StarterFlashlightId => starterFlashlightId;
+    public string StarterCharacterId => starterCharacterId;
+    public string GetStarterId(ShopCategory category) => category == ShopCategory.Flashlights
+        ? starterFlashlightId : category == ShopCategory.Characters ? starterCharacterId : null;
     public IReadOnlyList<ShopProduct> Products => products;
 
     public ShopProduct Find(string id)
@@ -115,7 +134,16 @@ public sealed class ShopCatalog : ScriptableObject
                 else if (!ids.Add(product.Id)) error = name + ": повторяющийся Id " + product.Id;
                 else if (string.IsNullOrWhiteSpace(product.Title)) error = product.Id + ": пустой Title.";
                 else if (product.Icon == null) error = product.Id + ": не назначен Icon (Texture2D).";
+                else if (product.Category == ShopCategory.Characters &&
+                    (product.CharacterSkin == null || product.IconUV.width <= 0f || product.IconUV.height <= 0f))
+                    error = product.Id + ": назначьте Character Skin и корректный Portrait UV.";
                 if (error != null) break;
+                if (product.Category == ShopCategory.Characters)
+                {
+                    if (!ValidFrames(product.PreviewFront, true))
+                        error = product.Id + ": назначьте фронтальное превью персонажа.";
+                    if (error != null) break;
+                }
                 if (product.Category != ShopCategory.Flashlights) continue;
                 if (product.Stats == null) error = product.Id + ": отсутствует Stats.";
                 else if (!ValidFrames(product.PreviewFront, true))
@@ -129,6 +157,10 @@ public sealed class ShopCatalog : ScriptableObject
                 starter.FlashlightType == null || starter.FlashlightVisual == null ||
                 starter.FlashlightVisual.CompatibleType != starter.FlashlightType))
                 error = "Стартовый фонарь должен ссылаться на совместимые существующие Type/Visual.";
+            ShopProduct character = Find(starterCharacterId);
+            if (error == null && (character == null || character.Category != ShopCategory.Characters ||
+                character.Price != 0 || character.CharacterSkin == null))
+                error = "Стартовый персонаж должен быть бесплатным и ссылаться на Character Skin.";
         }
         return error == null;
     }

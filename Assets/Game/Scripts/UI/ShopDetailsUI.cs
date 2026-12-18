@@ -7,6 +7,7 @@ public sealed class ShopDetailsUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text title, description, equipped, actionLabel, unavailable, comparison;
     [SerializeField] private ShopComparisonGraphic[] bars;
+    [SerializeField] private GameObject statLabels;
     [SerializeField] private Button action, back;
     [Header("Общее оформление действия для всех режимов")]
     [SerializeField] private Graphic actionFrame;
@@ -21,7 +22,7 @@ public sealed class ShopDetailsUI : MonoBehaviour
         error = null;
         if (title == null || description == null || equipped == null || actionLabel == null ||
             unavailable == null || comparison == null || action == null || back == null ||
-            actionFrame == null)
+            actionFrame == null || statLabels == null)
             error = name + ": назначьте тексты и кнопки карточки в Inspector.";
         else if (bars == null || bars.Length != 5)
             error = name + ": нужны пять сравнительных шкал.";
@@ -44,9 +45,15 @@ public sealed class ShopDetailsUI : MonoBehaviour
         bool canAct = (isOwned && allowEquip) ||
             (state == ShopItemState.NotOwnedAffordable && allowPurchase);
         Color tint = canAct ? availableTint : unavailableTint;
+        bool showStats = product.Category == ShopCategory.Flashlights;
+        statLabels.SetActive(showStats);
         for (int i = 0; i < bars.Length; i++)
-            bars[i].SetValues(baseline.Stats.Get(i), product.Stats.Get(i));
-        comparison.text = isEquipped ? "" : "Сравнение: " + baseline.Title;
+        {
+            bars[i].gameObject.SetActive(showStats);
+            if (showStats) bars[i].SetValues(baseline.Stats.Get(i), product.Stats.Get(i));
+        }
+        comparison.gameObject.SetActive(showStats);
+        comparison.text = !showStats || isEquipped ? "" : "Сравнение: " + baseline.Title;
         equipped.gameObject.SetActive(isEquipped);
         action.gameObject.SetActive(!isEquipped);
         action.interactable = canAct;
