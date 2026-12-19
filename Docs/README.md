@@ -46,6 +46,7 @@
 - [Внешность игрока](../Assets/Game/Appearance/README.md).
 - [HUD](../Assets/Game/Settings/HUDREADME.md).
 - [Экран смерти](../Assets/Game/Settings/DeathScreenREADME.md).
+- [Экран победы и статистика забега](../Assets/Game/Settings/VictoryScreenREADME.md).
 
 ## Контроль переноса от 2026-12-19
 

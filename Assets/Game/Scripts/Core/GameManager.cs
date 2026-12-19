@@ -54,6 +54,13 @@ public class GameManager : MonoBehaviour
     private bool isLevelCompleted = false;
     private bool reviveUsed;
     public bool IsGameOver => isGameOver;
+    public bool IsLevelCompleted => isLevelCompleted;
+    public LevelRunStatistics RunStatistics { get; private set; } = new LevelRunStatistics();
+    private bool runStarted;
+    private bool CanAccumulateRunStatistics =>
+        runStarted && !isGameOver && !isLevelCompleted && !isLeavingLevel &&
+        !IsPaused && !IsTimerPaused && Time.timeScale > 0f &&
+        !YG2.isPauseGame && !YG2.nowAdsShow && PauseGameYG.inst == null;
     public bool CanRevive => isGameOver && !isLevelCompleted && !isLeavingLevel && !reviveUsed;
 
     // Защита от двойного вызова кнопками (Inspector + код), иначе сцена грузится дважды.
@@ -76,12 +83,17 @@ public class GameManager : MonoBehaviour
         // Сессия начинается с нуля; множитель сбрасывается после прошлого уровня.
         Wallet.ResetSession();
         CurrentMoneyMultiplier = 1f;
+        RunStatistics = new LevelRunStatistics();
+        runStarted = true;
 
         StartCoroutine(AutoSaveRoutine());
     }
 
     void Update()
     {
+        // Независимо от обратного отсчёта и временных бустеров. Последняя
+        // надежда тоже активная игра; смерть/пауза/реклама не входят в результат.
+        RunStatistics.Advance(Time.unscaledDeltaTime, CanAccumulateRunStatistics);
         if (isGameOver || isLevelCompleted || IsTimerPaused || IsLastHopeActive) return;
 
         if (CurrentTime > 0f)
@@ -190,7 +202,7 @@ public class GameManager : MonoBehaviour
 
         int completedId = levelId > 0 ? levelId : currentLevelId;
         GameEvents.LevelCompleted(completedId);
-        Wallet.BankSession();
+        BankRunCoins();
         YG2.SaveProgress();
 
         Time.timeScale = 0f;
@@ -221,10 +233,10 @@ public class GameManager : MonoBehaviour
 
     public void GameOver()
     {
-        if (isGameOver) return;
+        if (isGameOver || isLevelCompleted) return;
         isGameOver = true;
 
-        if (bankCoinsOnDeath) Wallet.BankSession();
+        if (bankCoinsOnDeath) BankRunCoins();
         YG2.SaveProgress();
         // Закрываем возможный overlay записки, не снимая состояние смерти.
         if (NoteReader.Instance != null) NoteReader.Instance.Close();
@@ -260,24 +272,34 @@ public class GameManager : MonoBehaviour
 
     public void RestartLevel()
     {
-        if (isLeavingLevel) return;
-        isLeavingLevel = true;
-
-        Time.timeScale = 1f;
-        YG2.SaveProgress();
-        if (YG2.isSDKEnabled) YG2.InterstitialAdvShow();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        LeaveLevel(() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
     }
 
     public void BackToMenu()
     {
+        LeaveLevel(() => SceneManager.LoadScene("Menu"));
+    }
+
+    private void LeaveLevel(Action loadScene)
+    {
         if (isLeavingLevel) return;
         isLeavingLevel = true;
-
-        Time.timeScale = 1f;
-        YG2.SaveProgress();
-        if (YG2.isSDKEnabled) YG2.InterstitialAdvShow();
-        SceneManager.LoadScene("Menu");
+        float previousTimeScale = Time.timeScale;
+        bool previousAudioPause = AudioListener.pause;
+        try
+        {
+            Time.timeScale = 1f;
+            YG2.SaveProgress();
+            if (YG2.isSDKEnabled) YG2.InterstitialAdvShow();
+            loadScene();
+        }
+        catch
+        {
+            isLeavingLevel = false;
+            PauseGameYG.SetState(previousTimeScale, previousAudioPause,
+                Cursor.visible, Cursor.lockState);
+            throw;
+        }
     }
 
     private IEnumerator AutoSaveRoutine()
@@ -288,5 +310,22 @@ public class GameManager : MonoBehaviour
             yield return waitForSeconds;
             if (Time.timeScale > 0f) YG2.SaveProgress();
         }
+    }
+
+    private void OnEnable() => GameEvents.OnEnemyOvercome += RecordEnemyAction;
+    private void OnDisable() => GameEvents.OnEnemyOvercome -= RecordEnemyAction;
+
+    private void RecordEnemyAction()
+    {
+        if (CanAccumulateRunStatistics) RunStatistics.RecordEnemyAction();
+    }
+
+    private void BankRunCoins()
+    {
+        bool hasSave = YG2.saves != null;
+        int amount = Wallet.BankSession();
+        // В том числе учитываем уже зачисленное при смерти до возрождения.
+        // Никаких новых начислений и изменений формата сохранения.
+        if (hasSave) RunStatistics.RecordBankedCoins(amount);
     }
 }

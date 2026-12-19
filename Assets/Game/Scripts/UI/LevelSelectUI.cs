@@ -46,10 +46,10 @@ public class LevelSelectUI : MonoBehaviour
     private int currentPage;
     private bool isLoading;
 
-    public static void RequestOpenOnNextMenu()
+    public static void RequestOpenOnNextMenu(bool requested = true)
     {
         // Одноразовый запрос UI, не сохранение прогресса и не выбор игрового уровня.
-        openOnNextMenu = true;
+        openOnNextMenu = requested;
     }
 
     private void Awake()

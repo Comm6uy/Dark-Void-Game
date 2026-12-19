@@ -61,7 +61,11 @@ public class ShadowEnemy : BaseEnemy
         isFrozen = isInLight;
         SetAgentStopped(isFrozen);
 
-        if (isFrozen) GameEvents.EnemyRepelled();
+        if (isFrozen)
+        {
+            GameEvents.EnemyRepelled();
+            if (!isDisappearing) GameEvents.EnemyOvercome();
+        }
     }
 
     private void BeginDisappear()

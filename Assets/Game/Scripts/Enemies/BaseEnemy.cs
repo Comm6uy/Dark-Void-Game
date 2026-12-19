@@ -87,7 +87,9 @@ public abstract class BaseEnemy : MonoBehaviour
 
     protected virtual void Update()
     {
-        if (isDead) return;
+        // В том числе пауза первого кадра новой сцены под переходом победы:
+        // HandleLightReaction может уничтожить Руку даже при deltaTime == 0.
+        if (isDead || Time.timeScale <= 0f) return;
 
         bool freeze = RoomZone.IsPlayerInRoom;
         if (freeze != frozenByRoom)
@@ -179,6 +181,7 @@ public abstract class BaseEnemy : MonoBehaviour
         gameObject.SetActive(false);
 
         GameEvents.EnemyKilled();
+        GameEvents.EnemyOvercome();
 
         // Враг уничтожается. Спавн новых врагов делается отдельным Spawner'ом.
         Destroy(gameObject);

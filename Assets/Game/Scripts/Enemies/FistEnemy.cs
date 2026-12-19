@@ -169,6 +169,7 @@ public class FistEnemy : BaseEnemy
                     stunTimer = 0f;
                     shakeTimer = shakeDuration;
                     GameEvents.EnemyRepelled();
+                    GameEvents.EnemyOvercome();
                     SetAnimTrigger("OnHit");
 
                     if (!IsEnraged) pendingEnrage = true;

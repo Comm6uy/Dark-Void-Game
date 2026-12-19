@@ -4,7 +4,9 @@
 
 Открыть `Assets/Game/Settings/DeathScreenSettings.asset` в Inspector.
 Он назначен **только экрану смерти в Game.unity**, через override экземпляра
-старого Canvas-префаба. VictoryScreen и общий Canvas.prefab не переделаны.
+старого Canvas-префаба. При реализации смерти VictoryScreen и общий Canvas.prefab
+не переделывались. Последующая отдельная реализация победы описана в
+[VictoryScreenREADME.md](VictoryScreenREADME.md); код экрана смерти ею не меняется.
 
 Декорации создаются один раз внутри существующего DeathScreen при первой смерти.
 При повторной смерти они используются повторно. Старые кнопки перезапуска и меню
