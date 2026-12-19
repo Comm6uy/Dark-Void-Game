@@ -125,3 +125,7 @@ Desktop.ini
 /*.zip
 
 /ProjectSettings/Packages/com.unity.connect.share/Settings.json
+
+# Local YG2 test progress (Unity Editor only)
+/Assets/PluginYourGames/Editor/SavesEditorYG2.json
+/Assets/PluginYourGames/Editor/SavesEditorYG2.json.meta
